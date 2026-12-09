@@ -1,0 +1,68 @@
+"""Tests for apply_updates.py: only approved proposals change the doc."""
+
+from docs_impact.managed_docs import get_review_doc
+from docs_impact.mcp_server import proposals
+from docs_impact.mcp_server.guide import find_section
+from docs_impact.workflow.apply_updates import apply_approved
+
+
+def propose(section_id: str, new_text: str) -> None:
+    doc = get_review_doc("user-guide")
+    proposals.add_proposal(doc, find_section(doc, section_id), new_text, "test", "high")
+
+
+def decide(review, number: int, decision: str) -> None:
+    """Do what a reviewer does: edit the Decision line of one proposal."""
+    text = review.read_text()
+    head, sep, rest = text.partition(f"## Proposal {number}:")
+    review.write_text(
+        head + sep + rest.replace("Decision: pending", f"Decision: {decision}", 1)
+    )
+
+
+def test_only_approved_proposals_are_applied(workspace):
+    proposals.start_review(["src/cli.py"])
+    propose("Querying Documents", "## Querying Documents\n\nAPPROVED CHANGE\n")
+    propose("CLI > Managing Documents", "### Managing Documents\n\nREJECTED CHANGE\n")
+    propose("Web UI > Managing Documents", "### Managing Documents\n\nPENDING CHANGE\n")
+    review = proposals.review_path()
+    decide(review, 1, "approved")
+    decide(review, 2, "rejected")
+
+    applied, skipped, _ = apply_approved(review)
+
+    guide = (workspace / "guide.md").read_text()
+    assert [p.number for p in applied] == [1]
+    assert "APPROVED CHANGE" in guide
+    assert "REJECTED CHANGE" not in guide
+    assert "PENDING CHANGE" not in guide
+    assert "--top-k 5" not in guide  # the old text was replaced
+    assert "## Web UI\n" in guide  # neighbouring sections are intact
+    assert len(skipped) == 2
+
+
+def test_nothing_changes_until_something_is_approved(workspace):
+    before = (workspace / "guide.md").read_text()
+    proposals.start_review([])
+    propose("Querying Documents", "## Querying Documents\n\nNew text\n")
+
+    applied, _, _ = apply_approved(proposals.review_path())
+
+    assert applied == []
+    assert (workspace / "guide.md").read_text() == before
+
+
+def test_stale_proposal_is_skipped_not_overwritten(workspace):
+    proposals.start_review([])
+    propose("Querying Documents", "## Querying Documents\n\nProposed text\n")
+    decide(proposals.review_path(), 1, "approved")
+
+    # Someone edits the section after the proposal was written.
+    guide = workspace / "guide.md"
+    guide.write_text(guide.read_text().replace("Ask questions:", "Ask anything:"))
+
+    applied, skipped, _ = apply_approved(proposals.review_path())
+
+    assert applied == []
+    assert "changed since the proposal" in skipped[0]
+    assert "Ask anything:" in guide.read_text()

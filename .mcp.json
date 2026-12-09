@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "docs-impact": {
+      "command": "venv/bin/python",
+      "args": ["-m", "docs_impact.mcp_server.server"]
+    }
+  }
+}
