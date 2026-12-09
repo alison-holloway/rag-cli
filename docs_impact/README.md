@@ -68,7 +68,7 @@ In the order I'd explain it:
 | `mcp_server/proposals.py` | Writes proposals to the review file, and reads them back for the apply step. It writes only to `reviews/`. |
 | `workflow/product_diff.py` | Prints what changed in the *product* on this branch compared with `main`: CLI, web UI components and API. Tests, build files, styling and docs are filtered out. |
 | `workflow/instructions.md` | The agent's step-by-step instructions, in plain English. The slash command points here. |
-| `workflow/apply_updates.py` | You run this. It applies approved proposals on a new branch and skips any proposal whose section has changed since it was written. |
+| `workflow/apply_updates.py` | You run this, as `docs-impact-apply`. It's a plain script, deliberately *not* an MCP tool: if applying were a tool, any connected agent could call it. It applies approved proposals on a new branch and skips any proposal whose section has changed since it was written. |
 | `workflow/guard_docs.py` | A Claude Code hook that blocks direct edits to a doc in `review` mode. |
 | `reviews/` | One review file per branch: the evidence from each run. |
 | `tests/` | Tests for the behaviour that matters (see below). |
@@ -83,6 +83,7 @@ In the order I'd explain it:
 | `.claude/settings.json` | Claude Code looks here for project hooks. It runs `guard_docs.py` before every file edit. |
 | `CLAUDE.md` | A short paragraph telling Claude about the review/direct switch, added to the existing Documentation Update Checklist. |
 | `README.md` (main) | A link to this walkthrough. |
+| `pyproject.toml` | Registers the short `docs-impact-apply` command, the same way rag-cli registers `rag-cli`. |
 
 No existing rag-cli code was changed.
 
@@ -132,6 +133,7 @@ boundary.
 ```bash
 source venv/bin/activate
 pip install -r docs_impact/requirements.txt   # the MCP SDK (needs Python 3.11+)
+pip install -e .                              # adds the docs-impact-apply command
 ```
 
 Start `claude` in the repo. The first time, it asks you to approve the project's
@@ -157,12 +159,14 @@ becomes a tool call that you can see:
 1. Commit a product change on a feature branch.
 2. In Claude Code, type `/docs-impact`.
 3. Open `docs_impact/reviews/<branch>.md`. For each proposal, change
-   `Decision: pending` to `Decision: approved` or `Decision: rejected`.
-4. Apply the approved ones:
+   `Decision: pending` to `Decision: approved` or `Decision: rejected`. To
+   adjust a draft, edit its **Proposed text** block (leave **Current text** and
+   the `~~~~` fence lines alone).
+4. Still on the same branch, apply the approved ones:
    ```bash
-   python -m docs_impact.workflow.apply_updates docs_impact/reviews/<branch>.md
+   docs-impact-apply
    ```
-   This creates `docs-updates/<branch>` with one commit. Check it with
+   With no file named, it uses the current branch's review file. This creates `docs-updates/<branch>` with one commit. Check it with
    `git diff main -- docs/`, then push and open a pull request.
 
 **Run the tests**

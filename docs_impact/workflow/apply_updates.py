@@ -1,7 +1,10 @@
 """Applies the proposals you approved in a review file, on a new branch.
 
-You run this yourself, after editing the review file:
-    python -m docs_impact.workflow.apply_updates docs_impact/reviews/<name>.md
+You run this yourself, after editing the review file, on the same branch:
+    docs-impact-apply                     # this branch's review file
+    docs-impact-apply <review file>       # or any review file
+(Long form, without the short command installed:
+    python -m docs_impact.workflow.apply_updates [<review file>])
 
 - Only proposals marked "Decision: approved" are applied. Pending or rejected
   ones are skipped.
@@ -18,7 +21,7 @@ from pathlib import Path
 
 from docs_impact.managed_docs import REPO_ROOT, ManagedDoc, load_managed_docs
 from docs_impact.mcp_server.guide import load_sections
-from docs_impact.mcp_server.proposals import Proposal, read_proposals
+from docs_impact.mcp_server.proposals import Proposal, read_proposals, review_path
 
 
 def replace_section(doc: ManagedDoc, proposal: Proposal) -> str | None:
@@ -72,8 +75,18 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description="Apply approved docs-impact proposals."
     )
-    parser.add_argument("review_file", type=Path)
-    review_file = parser.parse_args().review_file.resolve()
+    parser.add_argument(
+        "review_file",
+        type=Path,
+        nargs="?",
+        help="review file to apply (default: the current branch's review file)",
+    )
+    review_file = (parser.parse_args().review_file or review_path()).resolve()
+    if not review_file.exists():
+        sys.exit(
+            f"No review file at {review_file}. Run /docs-impact on this branch first."
+        )
+    print(f"Applying approved proposals from {review_file.name}")
 
     approved = [p for p in read_proposals(review_file) if p.decision == "approved"]
     if not approved:
