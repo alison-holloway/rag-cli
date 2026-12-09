@@ -34,7 +34,7 @@ function SettingsPanel({ settings, onChange, onClose }) {
 
       <div className="settings-content">
         <div className="setting-group">
-          <label className="setting-label">LLM Provider</label>
+          <label className="setting-label">AI Provider</label>
           <div className="provider-options">
             <button
               className={`provider-btn ${settings.llmProvider === 'ollama' ? 'active' : ''}`}
