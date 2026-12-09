@@ -10,8 +10,10 @@ You run this yourself, after editing the review file, on the same branch:
   ones are skipped.
 - If a section has changed since the proposal was written, the proposal is
   skipped with a warning rather than overwriting the newer text.
-- Changes are committed on a new branch, docs-updates/<name>. Nothing is pushed:
-  check it with `git diff main` and open the pull request yourself.
+- Changes are committed on a new branch, docs-updates/<name>, started from main
+  (not from the branch you're on), so docs changes never stack on a product
+  branch. Nothing is pushed: check it with `git diff main` and open the pull
+  request yourself.
 """
 
 import argparse
@@ -110,7 +112,8 @@ def main() -> None:
             f"applied.\nTo look at it:  git checkout {branch}\n"
             f"To apply again: git branch -D {branch}   (then re-run this command)"
         )
-    git("checkout", "-b", branch)
+    # Always start from main, never from the branch you are on: no stacked branches.
+    git("checkout", "-b", branch, "main")
 
     applied, skipped, changed = apply_approved(review_file)
     for message in skipped:
@@ -130,5 +133,13 @@ def main() -> None:
     print("Review with:  git diff main -- docs/")
 
 
+def run() -> None:
+    """Entry point: show git's own message instead of a traceback if git fails."""
+    try:
+        main()
+    except subprocess.CalledProcessError as e:
+        sys.exit(f"git {' '.join(e.cmd[1:])} failed:\n{e.stderr.strip()}")
+
+
 if __name__ == "__main__":
-    main()
+    run()

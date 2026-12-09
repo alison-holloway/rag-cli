@@ -97,3 +97,18 @@ def test_existing_branch_gives_a_clear_message(workspace, monkeypatch):
     with pytest.raises(SystemExit, match="already exists"):
         main()
     assert "New text" not in (workspace / "guide.md").read_text()
+
+
+def test_docs_branch_starts_from_main(workspace, monkeypatch):
+    """The docs branch is created from main, not stacked on the current branch."""
+    proposals.start_review([])
+    propose("Querying Documents", "## Querying Documents\n\nNew text\n")
+    decide(proposals.review_path(), 1, "approved")
+    calls = []
+    monkeypatch.setattr("sys.argv", ["docs-impact-apply"])
+    monkeypatch.setattr(apply_updates, "git", lambda *args: calls.append(args) or "")
+    monkeypatch.setattr(apply_updates, "branch_exists", lambda branch: False)
+
+    main()
+
+    assert ("checkout", "-b", "docs-updates/test-run", "main") in calls
