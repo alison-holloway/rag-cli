@@ -151,6 +151,13 @@ git diff --cached --name-only | xargs grep -lE \
 - Never echo or print secrets in logs
 - Set `ANTHROPIC_API_KEY` as a secret environment variable
 
+**The docs-impact workflow** (`.github/workflows/docs-impact.yml`) is the one CI job that uses an Anthropic API key:
+
+- The key is stored as the `ANTHROPIC_API_KEY` repository secret, never in the repo or in `.env`. Set it from your own terminal with `gh secret set ANTHROPIC_API_KEY` (the value isn't echoed); `gh secret list` shows only its name.
+- Use a separate key just for this workflow (for example `rag-cli-docs-impact-ci`) with a spending limit, so it can be revoked on its own. If it leaks, follow [Immediate Steps](#immediate-steps), then set the new key with `gh secret set`.
+- Pull requests from forks are skipped, because GitHub doesn't give them repository secrets.
+- The job has the least access it needs: it can read the code and comment on the pull request (`contents: read`, `pull-requests: write`). Claude can't edit files, commit or push, and a separate script, not Claude, posts the comment.
+
 ### Testing Without Real Keys
 
 For unit tests, use mock keys:
