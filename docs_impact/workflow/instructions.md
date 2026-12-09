@@ -41,8 +41,9 @@ For each user-visible change:
    labels, setting names, old and new values.
 3. Semantic search can miss passing mentions. Also search the managed docs
    for the exact old strings (for example `--top-k`, `Context Chunks`,
-   `Default: 5`) with Grep, limited to the files in `docs_impact/managed_docs.toml`.
-   Use only the files whose `mode` is `review`.
+   `Default: 5`) with `grep -n`, limited to the files in
+   `docs_impact/managed_docs.toml` whose `mode` is `review`. For example:
+   `grep -n -e "--top-k" -e "Default: 5" docs/USER_GUIDE.md docs/SECURITY.md`
 4. Read each candidate with `get_section`, and keep only the sections whose
    text is actually wrong or incomplete after the change.
 
@@ -69,4 +70,4 @@ Call `finish_review` with a short summary:
 
 Then tell the user where the review file is and how to approve it: change
 `Decision: pending` to `approved` or `rejected`, then run
-`venv/bin/python -m docs_impact.workflow.apply_updates <review file>`.
+`docs-impact-apply` on this branch.

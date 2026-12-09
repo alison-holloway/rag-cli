@@ -1,9 +1,11 @@
 """Tests for apply_updates.py: only approved proposals change the doc."""
 
+import pytest
+
 from docs_impact.managed_docs import get_review_doc
 from docs_impact.mcp_server import proposals
 from docs_impact.mcp_server.guide import find_section
-from docs_impact.workflow.apply_updates import apply_approved
+from docs_impact.workflow.apply_updates import apply_approved, main
 
 
 def propose(section_id: str, new_text: str) -> None:
@@ -66,3 +68,17 @@ def test_stale_proposal_is_skipped_not_overwritten(workspace):
     assert applied == []
     assert "changed since the proposal" in skipped[0]
     assert "Ask anything:" in guide.read_text()
+
+
+def test_default_is_this_branchs_review_file(workspace, monkeypatch, capsys):
+    """Run with no file named: it finds the review file for the current branch."""
+    monkeypatch.setattr("sys.argv", ["docs-impact-apply"])
+    with pytest.raises(SystemExit, match="No review file"):
+        main()
+
+    proposals.start_review([])
+    propose("Querying Documents", "## Querying Documents\n\nNew text\n")
+    main()  # nothing approved, so it stops before touching git
+    out = capsys.readouterr().out
+    assert "test-run.md" in out
+    assert "Nothing changed" in out
