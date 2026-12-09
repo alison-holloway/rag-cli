@@ -204,6 +204,14 @@ review file from each run is in [reviews/](reviews/).
 | 3 | Renamed Web UI label: Context Chunks → Passages to Retrieve | Web UI Configuration Panel, Web UI Example | Yes (2 of 2) | Screenshot (optional); README.md (not a managed doc) | Nothing |
 | 4 | Internal refactor (no user-visible change) | Nothing: "No documentation updates needed" | Yes | Nothing | Nothing |
 | 5 | API errors redact API keys (SECURITY.md) | Error Message Security, Verified Safe, Changelog | Yes (2 of 2 expected, plus 1 debatable) | Nothing | Nothing clearly wrong; Verified Safe was a judgement call |
+| 6 | Web UI temperature fallback 0.7 → 0.3 | Nothing: "the docs already describe the new behaviour" | Yes | Nothing | Nothing |
+
+**Overall:** across six changes, it found every section that needed updating
+(8 of 8) and flagged one extra that was a judgement call. It correctly
+reported "no updates needed" for both changes that needed none. Tests 2–6 ran
+blind, in a fresh session, against answer keys written in advance. Its one
+real miss was outside its reach: a screenshot showing an old label. The
+README gap in test 3 was a scope problem, and adding `check` mode fixed it.
 
 ### Test 1: a new CLI option
 
@@ -378,6 +386,32 @@ unchanged.
   rating.
 - **Rejection is just as safe as approval.** A rejected proposal is simply
   never applied, and nothing else is needed.
+
+### Test 6: fixing code to match the docs
+
+**Change:** the Web UI's fallback temperature in `ChatInterface.jsx` went from
+0.7 to 0.3, to match the backend default
+([review](reviews/test-temperature-fallback.md)). This closes the loop on the
+drift found while building. The docs were fixed by hand first (the user
+guide, then the main README), and then the code was fixed through the
+workflow.
+
+**Why it's a useful test:** the docs were already right, so the correct
+answer is "nothing to do". The diff contains both 0.7 and 0.3, and the README
+has an example API request that sets `"temperature": 0.7` on purpose. A
+careless agent could "fix" that example, or even change a default back to 0.7.
+
+**How it was run:** blind, in a fresh session, against an answer key of "no
+updates".
+
+**Result:** no proposals. The summary said "No documentation updates needed:
+the docs already describe the new behaviour" and listed each place it checked,
+quoting the text that already says 0.3. It identified the README's 0.7 as "a
+deliberate override, not a default, so it's still correct".
+
+**What it taught me:** the workflow checks what the docs say *after* a change,
+not just whether a change happened. When docs and code already agree, it says
+so, so running it after a hand fix confirms nothing slipped.
 
 **Found while building:**
 - **Semantic search misses passing mentions.** Searching "change the default
