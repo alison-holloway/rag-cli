@@ -70,6 +70,7 @@ In the order I'd explain it:
 | `workflow/instructions.md` | The agent's step-by-step instructions, in plain English. The slash command points here. |
 | `workflow/apply_updates.py` | You run this, as `docs-impact-apply`. It's a plain script, deliberately *not* an MCP tool: if applying were a tool, any connected agent could call it. It applies approved proposals on a new branch started from `main` (so docs never stack on a product branch) and skips any proposal whose section has changed since it was written. |
 | `workflow/guard_docs.py` | A Claude Code hook that blocks direct edits to a doc in `review` mode. |
+| `workflow/post_comment.py` | Used by the GitHub Action: posts the review file as one PR comment and updates it on later runs. A plain script, so the agent itself never needs permission to comment. |
 | `reviews/` | One review file per branch: the evidence from each run. |
 | `tests/` | Tests for the behaviour that matters (see below). |
 | `requirements.txt` | The one new dependency: the MCP Python SDK (`mcp` v2). |
@@ -84,6 +85,7 @@ In the order I'd explain it:
 | `CLAUDE.md` | A short paragraph telling Claude about the three modes, added to the existing Documentation Update Checklist. |
 | `README.md` (main) | A link to this walkthrough. |
 | `pyproject.toml` | Registers the short `docs-impact-apply` command, the same way rag-cli registers `rag-cli`. |
+| `.github/workflows/docs-impact.yml` | GitHub only runs workflows from this folder. It runs the check automatically on pull requests (see [Automatic checks on pull requests](#automatic-checks-on-pull-requests)). |
 
 No existing rag-cli code was changed.
 
@@ -200,6 +202,75 @@ pytest docs_impact/tests -v
   product changes.
 - `test_guard_docs.py`: the hook blocks review-mode docs and allows check-mode docs and everything
   else, run the way Claude Code runs it.
+- `test_post_comment.py`: the PR comment carries a marker (so later runs update
+  it rather than adding new ones), explains what to do if the check fails,
+  and stays under GitHub's size limit.
+
+## Automatic checks on pull requests
+
+The same check also runs by itself on GitHub, so nobody has to remember to type
+`/docs-impact`. It's set up in `.github/workflows/docs-impact.yml`.
+
+**When it runs:** when a pull request that changes product code (`src/`,
+`backend/` or `frontend/src/`) is opened or gets new commits. PRs that only
+change docs or tests don't trigger it. It isn't part of a build or deploy, and
+it doesn't block merging. It's a check that comments.
+
+**What happens:**
+
+```
+PR opened / updated
+  → GitHub starts a fresh, temporary Linux machine and checks out the PR
+  → installs rag-cli's dependencies and the MCP SDK
+  → runs Claude Code (the Claude Code GitHub Action) with workflow/instructions.md
+       Claude starts the same docs-impact MCP server (from .mcp.json) and does
+       what /docs-impact does: diff → search → propose → summary
+  → post_comment.py posts the review file as one PR comment (updated on each push)
+  → the review file is attached to the run as "docs-impact-review"
+  → the machine is deleted
+```
+
+**Why it's a good demonstration of MCP:** the GitHub Action is a *second
+client* using the same server, with no change to the server. Locally the client
+is Claude Code in your terminal; here it's Claude Code on a GitHub machine.
+
+**What it's allowed to do:**
+- **The workflow** can read the code and comment on the PR, nothing else
+  (`contents: read`, `pull-requests: write`).
+- **Claude** can only run the diff script, read and search files, and use the
+  docs-impact MCP tools. Editing files, committing and pushing are blocked.
+- **Claude doesn't post the comment.** A plain step (`post_comment.py`) does,
+  so the agent never needs GitHub write access.
+- **PRs from forks are skipped,** because GitHub doesn't give them the
+  repository's secrets.
+
+**One-time setup:** add your Anthropic API key as a repository secret named
+`ANTHROPIC_API_KEY`. Either go to **Settings › Secrets and variables › Actions ›
+New repository secret**, or run:
+
+```bash
+gh secret set ANTHROPIC_API_KEY   # paste the key when asked; it isn't echoed
+```
+
+GitHub stores the key encrypted and never shows it in logs. You don't need to
+install the Claude GitHub App: the workflow uses its own GitHub token.
+
+**Approving and applying from a PR comment:** the comment is for reading.
+Approving still happens on your machine:
+
+```bash
+gh run download <run id> -n docs-impact-review -D docs_impact/reviews/
+# edit the file: set each Decision to approved or rejected
+docs-impact-apply docs_impact/reviews/<branch>.md
+```
+
+The run id is in the link at the bottom of the comment. `docs-impact-apply`
+creates the docs branch from `main`, as always.
+
+**Cost and time:** each run uses Anthropic API tokens, similar to a local
+`/docs-impact` run. It takes a few minutes, mostly installing dependencies
+(PyTorch is installed CPU-only to keep it small, and the search model is cached
+between runs).
 
 ## Results on real changes
 
@@ -450,8 +521,9 @@ The design carries over; mostly the edges change:
 - **Detecting changes.** Connect existing MCP servers for GitHub (pull requests
   and diffs) and Linear (what shipped, and why), so the agent sees the intent
   behind a change, not just the code.
-- **Automation.** Run the same check on every pull request and post the report as
-  a comment (a GitHub Action), so the docs impact is visible before the change
-  merges.
+- **Automation.** Already built here as a GitHub Action (see
+  [Automatic checks on pull requests](#automatic-checks-on-pull-requests)). For a
+  help centre, the same trigger could open a draft article revision instead of a
+  PR comment.
 - **Search.** A larger help centre would need a hosted index, plus exact-match
   search alongside semantic search, for the passing mentions noted above.

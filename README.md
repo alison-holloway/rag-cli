@@ -1003,6 +1003,7 @@ rag-cli-project/
 │   └── README.md          # Walkthrough
 ├── .mcp.json              # Registers the docs-impact MCP server with Claude Code
 ├── .claude/               # docs-impact slash command and guard hook
+├── .github/workflows/     # docs-impact check on pull requests (comment only)
 ├── requirements.txt        # Core dependencies
 ├── requirements-web.txt    # Web API dependencies
 ├── start-web.sh           # Start web application

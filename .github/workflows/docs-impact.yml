@@ -1,0 +1,102 @@
+# docs-impact: on pull requests that change product code, check whether the docs
+# need updating and post the review as a PR comment. Comment only: it never
+# edits, commits or pushes. All the logic lives in docs_impact/ (see its README).
+
+name: docs-impact
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths: # only PRs that change product code (same areas as product_diff.py)
+      - "src/**"
+      - "backend/**"
+      - "frontend/src/**"
+
+# A newer push to the same PR cancels a run that's still going.
+concurrency:
+  group: docs-impact-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+# The least access that works: read the code, comment on the PR.
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  docs-impact:
+    # Pull requests from forks don't get the API key secret, so skip them.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out the pull request (with history, to diff against main)
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Name the checkout after the PR branch, and make main available
+        # The review file is named after the current branch, as it is locally.
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          git checkout -B "$HEAD_REF"
+          git branch -f main origin/main
+          safe_name=$(echo "$HEAD_REF" | sed 's/[^A-Za-z0-9._-]\+/-/g')
+          echo "REVIEW_FILE=docs_impact/reviews/$safe_name.md" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            docs_impact/requirements.txt
+
+      - name: Install rag-cli and the MCP SDK (CPU-only PyTorch, to keep it small)
+        run: |
+          python -m venv venv
+          venv/bin/pip install torch --index-url https://download.pytorch.org/whl/cpu
+          venv/bin/pip install -r requirements.txt -r docs_impact/requirements.txt
+          venv/bin/pip install -e .
+
+      - name: Reuse the downloaded search model between runs
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/huggingface
+          key: hf-BAAI-bge-small-en-v1.5
+
+      - name: Run the docs-impact check (Claude + the docs-impact MCP server)
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ secrets.GITHUB_TOKEN }} # no Claude GitHub App needed
+          prompt: |
+            Follow docs_impact/workflow/instructions.md exactly, for pull request
+            #${{ github.event.pull_request.number }}. The MCP server from .mcp.json
+            is available. You are running in CI: write the review only through the
+            docs-impact MCP tools, and don't post comments or change any files.
+          # Claude may only run the diff script, read and search files, and use
+          # the docs-impact MCP tools. Editing, committing and pushing are blocked.
+          claude_args: |
+            --permission-mode default
+            --max-turns 40
+            --allowedTools "Bash(venv/bin/python -m docs_impact.workflow.product_diff:*),Bash(grep:*),Read,Glob,Grep,mcp__docs-impact__*"
+            --disallowedTools "Edit,MultiEdit,Write,NotebookEdit,Bash(git push:*),Bash(git commit:*)"
+
+      - name: Post the review as a PR comment (one comment, updated on each run)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          venv/bin/python -m docs_impact.workflow.post_comment \
+            "${{ github.event.pull_request.number }}" "$REVIEW_FILE" \
+            "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+
+      - name: Attach the review file, for approving and applying locally
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: docs-impact-review
+          path: ${{ env.REVIEW_FILE }}
+          if-no-files-found: ignore
