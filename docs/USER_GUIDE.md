@@ -40,22 +40,30 @@ RAG CLI runs entirely on your computer (when using Ollama), so your documents st
 
 Before you begin, make sure you have:
 
+> **Supported platforms:** macOS and Ubuntu Linux. Windows is untested — see
+> [Platform Support](../README.md#platform-support).
+
 1. **Python 3.12 or 3.13** installed on your computer
    - Check with: `python3 --version`
    - macOS Intel users: **Use Python 3.12** (some dependencies lack 3.13 support for x86_64)
-   - macOS Apple Silicon / Linux / Windows: Python 3.12 or 3.13
+   - macOS Apple Silicon: Python 3.12 or 3.13
+   - Ubuntu Linux: Python 3.11, 3.12 or 3.13
+   - Ubuntu Linux also needs the matching venv package, or virtual environment
+     creation fails with `ensurepip is not available`:
+     `sudo apt install python3.12-venv`
    - Note: Python 3.14 is not yet supported
 
 2. **Ollama** - A free, local AI model runner
-   - Download from: https://ollama.ai
-   - Or install with Homebrew (macOS): `brew install ollama`
+   - macOS: `brew install ollama`
+   - Ubuntu Linux: `curl -fsSL https://ollama.ai/install.sh | sh`
+   - Or download from: https://ollama.ai
 
 3. **Node.js 20.19+ or 22.12+** (only needed for the Web UI)
    - Required by Vite 7; Node 18 is **too old** and the dev server will refuse to start
-   - Download from: https://nodejs.org (pick an LTS release of 22)
-   - Or install with Homebrew (macOS): `brew install node`
-   - On Ubuntu/Debian, do **not** use `apt install nodejs` — it ships Node 18. Use
-     [nvm](https://github.com/nvm-sh/nvm) instead: `nvm install 22`
+   - macOS: `brew install node`
+   - Ubuntu Linux: use [nvm](https://github.com/nvm-sh/nvm) (`nvm install 22`). Do
+     **not** use `apt install nodejs` — it ships Node 18
+   - Or download from: https://nodejs.org (pick an LTS release of 22)
 
 ### Installation
 
@@ -65,17 +73,10 @@ Before you begin, make sure you have:
    cd rag-cli-project
    ```
 
-2. **Create a Python virtual environment**:
+2. **Create a Python virtual environment** (same on macOS and Ubuntu Linux):
    ```bash
-   # Use python3.12 on Intel Mac, python3.12 or python3.13 elsewhere
    python3.12 -m venv venv
    source venv/bin/activate
-   ```
-
-   On Windows, use:
-   ```bash
-   python -m venv venv
-   venv\Scripts\activate
    ```
 
 3. **Install the required packages**:
@@ -356,7 +357,7 @@ In the sidebar, you can:
 - Your preference is saved automatically
 
 **Export Chat:**
-- Press `Cmd+Shift+E` (Mac) or `Ctrl+Shift+E` (Windows)
+- Press `Cmd+Shift+E` (macOS) or `Ctrl+Shift+E` (Linux)
 - Download as text or JSON format
 
 **Keyboard Shortcuts:**
@@ -679,8 +680,13 @@ ollama pull llama3.2:latest
 1. Stop any existing services: `./stop-web.sh`
 2. If that doesn't work, find and kill the processes:
    ```bash
+   # macOS
    lsof -i :8000
    lsof -i :5173
+
+   # Ubuntu Linux (lsof is not installed by default)
+   ss -ltnp | grep -E '8000|5173'
+
    kill <PID>
    ```
 

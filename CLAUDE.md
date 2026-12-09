@@ -6,6 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 RAG CLI is a Retrieval-Augmented Generation system for document question-answering. It provides multiple interfaces: CLI, REST API (FastAPI), Web UI (React/Vite), and native macOS desktop app (Tauri).
 
+**Supported platforms:** macOS and Ubuntu Linux. The CLI, REST API and Web UI work on both; the Tauri desktop app is macOS-only. Windows is untested — do not add Windows instructions to the docs without validating them. See [Platform Support](README.md#platform-support).
+
 **Key technologies:** Python 3.10+ (3.11 and 3.12 validated; see [ADR 0001](docs/adr/0001-python-version-compatibility.md)), ChromaDB, sentence-transformers (BAAI/bge-small-en-v1.5), Ollama, Anthropic (Claude), FastAPI, React, Tauri
 
 ## Common Commands
@@ -72,7 +74,7 @@ uvicorn backend.main:app --reload --port 8000
 cd frontend && npm run dev
 ```
 
-**Desktop app (Tauri):** macOS only — requires Rust/cargo; not buildable on Linux or Windows.
+**Desktop app (Tauri):** macOS only — requires Rust/cargo. Tauri can target Linux/Windows but those builds are untested here; on Linux use the Web UI.
 ```bash
 cd frontend && npm run tauri:dev    # Development
 cd frontend && npm run tauri:build  # Build release

@@ -5,6 +5,7 @@ A Retrieval-Augmented Generation (RAG) system for querying your documents using 
 ## Table of Contents
 
 - [Features](#features)
+- [Platform Support](#platform-support)
 - [Quick Start](#quick-start)
 - [Commands](#commands) - CLI reference
 - [Configuration](#configuration)
@@ -33,15 +34,55 @@ A Retrieval-Augmented Generation (RAG) system for querying your documents using 
   - **Web UI**: React-based chat interface in your browser
   - **Desktop App**: Native macOS application with system integration
 
+## Platform Support
+
+RAG CLI is developed and tested on **macOS** and **Ubuntu Linux**. Each interface is
+verified on both except the desktop app, which is macOS-only by design.
+
+| Interface | macOS | Ubuntu Linux | Notes |
+|-----------|-------|--------------|-------|
+| CLI (`rag-cli`) | Supported | Supported | |
+| REST API (FastAPI) | Supported | Supported | Needs `requirements-web.txt` |
+| Web UI (React) | Supported | Supported | Needs Node 20.19+/22.12+ |
+| Desktop app (Tauri) | Supported | Not available | Native macOS build only |
+
+**Windows is untested.** Nothing in the core pipeline is deliberately POSIX-only, so it
+may work, but no part of the project has been verified there and the shell helper
+scripts (`start-web.sh`, `stop-web.sh`) are bash. Use WSL2 and follow the Linux
+instructions if you want the closest supported path.
+
+Where a command differs between macOS and Linux, both are given. Everything else is
+identical on the two platforms.
+
 ## Quick Start
 
 ### Prerequisites
 
-- **Python 3.10–3.13** (Python 3.14 is not yet supported); 3.12 recommended for the broadest platform support
-  - macOS Apple Silicon (M1/M2/M3): Python 3.12 or 3.13
-  - macOS Intel: **Python 3.12 required** (onnxruntime lacks 3.13 wheels for x86_64)
-  - Linux/Windows: Python 3.11, 3.12, or 3.13 (3.11 validated on Linux x86_64)
-- [Ollama](https://ollama.ai) installed (the CLI will start it automatically)
+**Python 3.10–3.13** (3.14 is not yet supported). 3.12 is recommended on both platforms.
+
+| Platform | Python | Notes |
+|----------|--------|-------|
+| macOS Apple Silicon (M1/M2/M3) | 3.12 or 3.13 | |
+| macOS Intel | **3.12 required** | onnxruntime lacks 3.13 wheels for x86_64 |
+| Ubuntu Linux (x86_64) | 3.11, 3.12 or 3.13 | 3.11 and 3.12 both verified |
+
+**Ubuntu also needs the matching `venv` package.** Debian and Ubuntu split `venv` out of
+the base Python package — `python3.12` only *suggests* `python3.12-venv` — so a fresh
+system fails at virtual environment creation with `ensurepip is not available`:
+
+```bash
+sudo apt install python3.12-venv    # match your Python version
+```
+
+**[Ollama](https://ollama.ai)** installed (the CLI will start it automatically):
+
+```bash
+# macOS
+brew install ollama
+
+# Ubuntu Linux
+curl -fsSL https://ollama.ai/install.sh | sh
+```
 
 ### Installation
 
@@ -50,23 +91,20 @@ A Retrieval-Augmented Generation (RAG) system for querying your documents using 
 git clone <repository-url>
 cd rag-cli-project
 
-# Create virtual environment
-# Use python3.12 on Intel Mac, python3.12 or python3.13 elsewhere
+# Create virtual environment (same on macOS and Ubuntu)
 python3.12 -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
+source venv/bin/activate
 
 # Install dependencies
-pip install -r requirements.txt
+pip install -r requirements.txt       # Core CLI + RAG pipeline
+pip install -r requirements-web.txt   # Only needed for the REST API / Web UI
 
 # Install the package
 pip install -e .
-
-# Install Ollama (if not already installed)
-# macOS:
-brew install ollama
-# Linux:
-curl -fsSL https://ollama.ai/install.sh | sh
 ```
+
+If `python3.12 -m venv` fails on Ubuntu with `ensurepip is not available`, install the
+venv package first — see [Prerequisites](#prerequisites).
 
 **Using Claude (optional):** To use the Claude API instead of Ollama, add your API key to `.env`:
 
@@ -607,9 +645,22 @@ RAG CLI includes a React-based web interface for a chat-style experience in your
 
 ### Prerequisites
 
-- Node.js 20.19+ or 22.12+ (required by Vite 7 — Node 18 will not work)
-  - macOS: `brew install node`
-  - Ubuntu/Debian: use nvm (`nvm install 22`), not `apt install nodejs` (ships Node 18)
+- **Node.js 20.19+ or 22.12+** — required by Vite 7; Node 18 will not work
+
+  ```bash
+  # macOS
+  brew install node
+
+  # Ubuntu Linux - use nvm, NOT `apt install nodejs` (that ships Node 18)
+  curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
+  export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh"
+  nvm install 22
+  ```
+
+  On Ubuntu, nvm adds itself to `~/.bashrc`, so new shells pick up `node`
+  automatically. If you run `./start-web.sh` from a shell where nvm has not been
+  sourced, it will report Node as missing.
+
 - Backend dependencies installed (`pip install -r requirements-web.txt`)
 
 ### Starting the Web Application
@@ -845,7 +896,8 @@ pytest tests/ --cov=src --cov-report=term
 pytest tests/ --cov=src --cov-report=html
 
 # View the HTML coverage report
-open htmlcov/index.html
+open htmlcov/index.html       # macOS
+xdg-open htmlcov/index.html   # Ubuntu Linux
 ```
 
 **Note:** Coverage reporting requires `pytest-cov`, which is included in `requirements.txt`.
@@ -1107,11 +1159,8 @@ Ollama is not installed.
 # macOS
 brew install ollama
 
-# Linux
+# Ubuntu Linux
 curl -fsSL https://ollama.ai/install.sh | sh
-
-# Windows
-# Download from https://ollama.ai/download
 ```
 
 After installing, run `rag-cli init` again - it will automatically start Ollama and pull the required model.
@@ -1130,7 +1179,8 @@ ollama serve
 
 If you see port conflicts, another instance may be running. Check with:
 ```bash
-lsof -i :11434
+lsof -i :11434        # macOS
+ss -ltnp | grep 11434 # Ubuntu Linux (lsof is not installed by default)
 ```
 
 ### Model Download Failed
@@ -1218,13 +1268,19 @@ error: address already in use
 **Solution:** Another process is using port 8000 (backend) or 5173 (frontend).
 
 ```bash
-# Find what's using the port
+# Find what's using the port - macOS
 lsof -i :8000
 lsof -i :5173
+
+# Find what's using the port - Ubuntu Linux
+ss -ltnp | grep -E '8000|5173'
 
 # Kill the process or use a different port
 uvicorn backend.main:app --port 8001  # Use different backend port
 ```
+
+If port 5173 stays busy right after `./stop-web.sh`, update to a build that includes the
+process-tree fix in that script — older versions left the Vite child process running.
 
 #### Backend Fails with "No module named 'fastapi'"
 
