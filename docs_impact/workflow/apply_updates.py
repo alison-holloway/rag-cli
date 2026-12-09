@@ -1,0 +1,111 @@
+"""Applies the proposals you approved in a review file, on a new branch.
+
+You run this yourself, after editing the review file:
+    python -m docs_impact.workflow.apply_updates docs_impact/reviews/<name>.md
+
+- Only proposals marked "Decision: approved" are applied. Pending or rejected
+  ones are skipped.
+- If a section has changed since the proposal was written, the proposal is
+  skipped with a warning rather than overwriting the newer text.
+- Changes are committed on a new branch, docs-updates/<name>. Nothing is pushed:
+  check it with `git diff main` and open the pull request yourself.
+"""
+
+import argparse
+import subprocess
+import sys
+from pathlib import Path
+
+from docs_impact.managed_docs import REPO_ROOT, ManagedDoc, load_managed_docs
+from docs_impact.mcp_server.guide import load_sections
+from docs_impact.mcp_server.proposals import Proposal, read_proposals
+
+
+def replace_section(doc: ManagedDoc, proposal: Proposal) -> str | None:
+    """Swap one section's text for the proposed text. Returns a problem, or None."""
+    sections = {s.section_id: s for s in load_sections(doc)}
+    section = sections.get(proposal.section_id)
+    if section is None:
+        return "section no longer exists"
+    if section.text.rstrip() != proposal.current_text.rstrip():
+        return "section has changed since the proposal was written"
+
+    # Keep the blank lines that separated this section from the next one.
+    trailing = section.text[len(section.text.rstrip()) :]
+    lines = doc.path.read_text(encoding="utf-8").splitlines(keepends=True)
+    lines[section.start_line : section.end_line] = [
+        proposal.proposed_text.rstrip() + trailing
+    ]
+    doc.path.write_text("".join(lines), encoding="utf-8")
+    return None
+
+
+def apply_approved(review_file: Path) -> tuple[list[Proposal], list[str], set[Path]]:
+    """Apply every approved proposal. Returns (applied, skipped, files changed)."""
+    docs = {d.id: d for d in load_managed_docs()}
+    applied, skipped, changed = [], [], set()
+
+    for p in read_proposals(review_file):
+        label = f"Proposal {p.number} ({p.doc} · {p.section_id})"
+        if p.decision != "approved":
+            skipped.append(f"{label}: {p.decision}")
+            continue
+        if p.doc not in docs:
+            skipped.append(f"{label}: unknown doc")
+            continue
+        problem = replace_section(docs[p.doc], p)
+        if problem:
+            skipped.append(f"{label}: SKIPPED, {problem}")
+        else:
+            applied.append(p)
+            changed.add(docs[p.doc].path)
+    return applied, skipped, changed
+
+
+def git(*args: str) -> str:
+    return subprocess.run(
+        ["git", *args], cwd=REPO_ROOT, capture_output=True, text=True, check=True
+    ).stdout
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="Apply approved docs-impact proposals."
+    )
+    parser.add_argument("review_file", type=Path)
+    review_file = parser.parse_args().review_file.resolve()
+
+    approved = [p for p in read_proposals(review_file) if p.decision == "approved"]
+    if not approved:
+        print("No approved proposals in this review. Nothing changed.")
+        return
+
+    doc_paths = [str(d.path) for d in load_managed_docs()]
+    if git("status", "--porcelain", "--", *doc_paths).strip():
+        sys.exit(
+            "The managed docs have uncommitted changes. Commit or stash them first."
+        )
+
+    branch = f"docs-updates/{review_file.stem}"
+    git("checkout", "-b", branch)
+
+    applied, skipped, changed = apply_approved(review_file)
+    for message in skipped:
+        print(f"  - {message}")
+    if not applied:
+        print(f"Nothing applied. Branch {branch} was created but has no new commits.")
+        return
+
+    titles = "\n".join(f"- {p.doc} · {p.section_id}" for p in applied)
+    git("add", "--", *map(str, changed))
+    git(
+        "commit",
+        "-m",
+        f"Apply approved docs updates from {review_file.name}\n\n{titles}",
+    )
+    print(f"Applied {len(applied)} proposal(s) on branch {branch}:\n{titles}")
+    print("Review with:  git diff main -- docs/")
+
+
+if __name__ == "__main__":
+    main()

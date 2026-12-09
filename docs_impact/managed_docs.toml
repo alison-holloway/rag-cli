@@ -1,0 +1,18 @@
+# Docs managed by docs-impact, and how each one is allowed to change.
+#
+# mode = "review"  Changes only arrive as /docs-impact proposals that you approve.
+#                  Claude Code is blocked from editing the file directly (see
+#                  docs_impact/workflow/guard_docs.py).
+# mode = "direct"  Claude updates the doc itself while it changes code, following
+#                  the Documentation Update Checklist in CLAUDE.md. /docs-impact
+#                  skips the doc.
+
+[[doc]]
+id = "user-guide"
+path = "docs/USER_GUIDE.md"
+mode = "review"
+
+[[doc]]
+id = "security"
+path = "docs/SECURITY.md"
+mode = "review"

@@ -1,0 +1,3 @@
+# The only new dependency for docs-impact. Install with:
+#   pip install -r docs_impact/requirements.txt
+mcp>=2,<3

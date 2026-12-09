@@ -2,6 +2,8 @@
 
 A Retrieval-Augmented Generation (RAG) system for querying your documents using local LLMs. Available as a CLI, REST API, Web UI, or native macOS Desktop App.
 
+> **docs-impact prototype:** an MCP server and Claude Code workflow that spots product changes affecting the user docs and drafts updates for approval. See [docs_impact/README.md](docs_impact/README.md).
+
 ## Table of Contents
 
 - [Features](#features)
@@ -995,6 +997,12 @@ rag-cli-project/
 │       ├── 0001-python-version-compatibility.md
 │       ├── 0002-embedding-model-upgrade.md
 │       └── 0003-default-ollama-model.md
+├── docs_impact/            # Docs-impact prototype: MCP server + review workflow
+│   ├── mcp_server/        # The docs MCP server and its tools
+│   ├── workflow/          # Diff, agent instructions, apply step, guard hook
+│   └── README.md          # Walkthrough
+├── .mcp.json              # Registers the docs-impact MCP server with Claude Code
+├── .claude/               # docs-impact slash command and guard hook
 ├── requirements.txt        # Core dependencies
 ├── requirements-web.txt    # Web API dependencies
 ├── start-web.sh           # Start web application
