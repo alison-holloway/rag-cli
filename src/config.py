@@ -39,7 +39,7 @@ class LLMSettings(BaseSettings):
         description="Ollama API base URL",
     )
     ollama_model: str = Field(
-        default="llama3.1:8b",
+        default="llama3.2:latest",
         description="Ollama model to use",
     )
 

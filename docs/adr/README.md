@@ -10,6 +10,7 @@ ADRs document significant architectural decisions made during development, inclu
 |-----|-------|--------|------|
 | [0001](0001-python-version-compatibility.md) | Python Version Compatibility | Accepted | 2026-02-04 |
 | [0002](0002-embedding-model-upgrade.md) | Embedding Model Upgrade | Accepted | 2026-02-06 |
+| [0003](0003-default-ollama-model.md) | Default Ollama Model | Accepted | 2026-12-09 |
 
 ## ADR Format
 
