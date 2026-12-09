@@ -37,10 +37,10 @@ A Retrieval-Augmented Generation (RAG) system for querying your documents using 
 
 ### Prerequisites
 
-- **Python 3.12 or 3.13** (Python 3.14 is not yet supported)
+- **Python 3.10–3.13** (Python 3.14 is not yet supported); 3.12 recommended for the broadest platform support
   - macOS Apple Silicon (M1/M2/M3): Python 3.12 or 3.13
   - macOS Intel: **Python 3.12 required** (onnxruntime lacks 3.13 wheels for x86_64)
-  - Linux/Windows: Python 3.12 or 3.13
+  - Linux/Windows: Python 3.11, 3.12, or 3.13 (3.11 validated on Linux x86_64)
 - [Ollama](https://ollama.ai) installed (the CLI will start it automatically)
 
 ### Installation
@@ -607,7 +607,9 @@ RAG CLI includes a React-based web interface for a chat-style experience in your
 
 ### Prerequisites
 
-- Node.js 18+ (install via `brew install node` on macOS)
+- Node.js 20.19+ or 22.12+ (required by Vite 7 — Node 18 will not work)
+  - macOS: `brew install node`
+  - Ubuntu/Debian: use nvm (`nvm install 22`), not `apt install nodejs` (ships Node 18)
 - Backend dependencies installed (`pip install -r requirements-web.txt`)
 
 ### Starting the Web Application
@@ -905,7 +907,8 @@ rag-cli-project/
 │   │   │   ├── ThemeToggle.jsx     # Light/dark theme switch
 │   │   │   └── WelcomeScreen.jsx   # Initial welcome/onboarding screen
 │   │   ├── context/
-│   │   │   └── ThemeContext.jsx # Theme state provider
+│   │   │   ├── ThemeContext.js  # Theme context + useTheme hook
+│   │   │   └── ThemeProvider.jsx # Theme state provider
 │   │   └── services/
 │   │       └── api.js     # Backend API client
 │   └── src-tauri/         # Tauri/Rust desktop app
@@ -1263,19 +1266,22 @@ curl http://localhost:5173
 npm: command not found
 ```
 
-**Solution:** Install Node.js:
+**Solution:** Install Node.js 20.19+ or 22.12+ (Vite 7 requires it; Node 18 will fail):
 
 ```bash
 # macOS
 brew install node
 
-# Linux (Ubuntu/Debian)
-sudo apt install nodejs npm
-
-# Or use nvm (Node Version Manager)
-curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.0/install.sh | bash
-nvm install node
+# Linux (Ubuntu/Debian) - use nvm, NOT `apt install nodejs`
+# (Ubuntu's apt package is Node 18, which Vite 7 rejects)
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
+# then open a new shell, or source nvm in the current one:
+export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh"
+nvm install 22
 ```
+
+If `npm run dev` fails with a Node version error, check `node --version` — anything
+below 20.19 (or 20.x–22.11) will not run the Vite 7 dev server.
 
 ## License
 

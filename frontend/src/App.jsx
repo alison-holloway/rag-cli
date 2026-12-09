@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { ThemeProvider, useTheme } from './context/ThemeContext';
+import { ThemeProvider } from './context/ThemeProvider';
+import { useTheme } from './context/ThemeContext';
 import ChatInterface from './components/ChatInterface';
 import Sidebar from './components/Sidebar';
 import AboutDialog from './components/AboutDialog';
