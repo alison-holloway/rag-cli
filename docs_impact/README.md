@@ -200,6 +200,7 @@ review file from each run is in [reviews/](reviews/).
 | # | Change | Flagged | Right? | Missed | Flagged wrongly |
 |---|---|---|---|---|---|
 | 1 | New CLI option: `rag-cli query --json` | Querying Documents | Yes | Nothing | Nothing |
+| 2 | Changed default: top-k 5 → 8 | Configuration Options, Querying Documents, Web UI Configuration Panel | Yes (3 of 3) | Nothing | Nothing |
 
 ### Test 1: a new CLI option
 
@@ -232,6 +233,45 @@ keep only the example, which matches the style of the other options.
 - **Caveat:** the same Claude session wrote the change and ran the check, so it
   knew the intent beyond the diff. Running `/docs-impact` in a fresh session is
   the fairer test.
+
+### Test 2: a changed default, mentioned in passing
+
+**Change:** the default number of chunks retrieved went from 5 to 8, in the
+config setting, the CLI's `--top-k` option and the Web UI's fallback
+([review](reviews/test-top-k-default.md)). This is the subtle case: the guide
+mentions the old default in three places, and only one of them is a settings
+table.
+
+**How it was run:** blind. Before the run, I wrote down an answer key of which
+sections should and shouldn't be flagged. Then `/docs-impact` ran in a fresh
+Claude Code session that saw only the diff.
+
+**What it flagged:** all three sections in the answer key, each with high
+confidence and each changing only the number:
+- **CLI Interface › Configuration Options**: the `retrieval.top_k` default in
+  the settings table.
+- **CLI Interface › Querying Documents**: the passing mention, "retrieve 10
+  chunks instead of 5".
+- **Web UI Interface › Configuration Panel**: "Default: 5" under Context Chunks.
+
+**Considered and correctly left alone:** the `.env` example (`TOP_K_RESULTS=10`),
+the CLI and Web UI examples that raise it to 10, and the Troubleshooting tip to
+use `--top-k 3`. All are still true.
+
+**Review:** all three approved as drafted.
+
+**What it taught me:**
+- **Exact-text search is essential, not a nice extra.** In both runs (an early
+  trial and the blind run), semantic search ranked the Web UI section low or
+  missed it. The `grep` step found it. The agent's own summary said so: "Semantic
+  search missed this section; only grep found it."
+- **One small wording quibble.** Proposal 3's reason leads with the Web UI's
+  fallback value, but in normal use the default comes from the backend setting.
+  The proposed text was right, so it didn't matter here, but reasons are worth
+  reading, not just the diff.
+- **The workflow needed a fix:** applying the updates stacked the docs branch on
+  top of the product branch. `docs-impact-apply` now always starts the docs
+  branch from `main`, so doc changes get their own branch.
 
 **Found while building:**
 - **Semantic search misses passing mentions.** Searching "change the default
