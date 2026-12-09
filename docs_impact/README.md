@@ -201,6 +201,7 @@ review file from each run is in [reviews/](reviews/).
 |---|---|---|---|---|---|
 | 1 | New CLI option: `rag-cli query --json` | Querying Documents | Yes | Nothing | Nothing |
 | 2 | Changed default: top-k 5 → 8 | Configuration Options, Querying Documents, Web UI Configuration Panel | Yes (3 of 3) | Nothing | Nothing |
+| 3 | Renamed Web UI label: Context Chunks → Passages to Retrieve | Web UI Configuration Panel, Web UI Example | Yes (2 of 2) | Screenshot (optional); README.md (not a managed doc) | Nothing |
 
 ### Test 1: a new CLI option
 
@@ -272,6 +273,38 @@ use `--top-k 3`. All are still true.
 - **The workflow needed a fix:** applying the updates stacked the docs branch on
   top of the product branch. `docs-impact-apply` now always starts the docs
   branch from `main`, so doc changes get their own branch.
+
+### Test 3: a renamed label in the web UI
+
+**Change:** the settings slider label "Context Chunks" was renamed to
+"Passages to Retrieve" in `SettingsPanel.jsx`
+([review](reviews/test-rename-settings-label.md)).
+
+**How it was run:** blind, in a fresh session, against an answer key written
+in advance.
+
+**What it flagged:** both sections in the answer key, with high confidence:
+- **Web UI Interface › Configuration Panel**: the setting's heading.
+- **Examples › Web UI Example: Step-by-Step Workflow**: the passing mention
+  in step 4, "Increase 'Context Chunks' to 10".
+
+**Considered and correctly left alone:** the CLI's `retrieval.top_k` and
+`--top-k`, which the change doesn't touch. It also noticed that the slider's
+hint text still says "chunks", so "chunks" elsewhere in the guide is still
+accurate.
+
+**Review:** both approved as drafted. `docs-impact-apply` created
+`docs-updates/test-rename-settings-label` from `main`, with one commit and no
+product commit underneath. That confirms the branching fix from test 2.
+
+**What it missed:**
+- **The screenshot.** `[Screenshot: Settings panel]` would now show the old
+  label. The agent can't fix an image, but it could flag it for retaking. A
+  help centre full of screenshots would need this.
+- **The main README.** `README.md` describes the same Settings Panel and uses
+  "Context Chunks" too, but it isn't a managed doc, so the workflow never
+  looks at it. That's scope, not a search failure. The fix is to add the
+  README files to `managed_docs.toml`.
 
 **Found while building:**
 - **Semantic search misses passing mentions.** Searching "change the default
