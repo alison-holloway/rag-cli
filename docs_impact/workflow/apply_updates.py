@@ -71,6 +71,10 @@ def git(*args: str) -> str:
     ).stdout
 
 
+def branch_exists(branch: str) -> bool:
+    return bool(git("branch", "--list", branch).strip())
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="Apply approved docs-impact proposals."
@@ -100,6 +104,12 @@ def main() -> None:
         )
 
     branch = f"docs-updates/{review_file.stem}"
+    if branch_exists(branch):
+        sys.exit(
+            f"Branch {branch} already exists, so these proposals may already be "
+            f"applied.\nTo look at it:  git checkout {branch}\n"
+            f"To apply again: git branch -D {branch}   (then re-run this command)"
+        )
     git("checkout", "-b", branch)
 
     applied, skipped, changed = apply_approved(review_file)
