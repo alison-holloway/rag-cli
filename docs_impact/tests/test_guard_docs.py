@@ -13,6 +13,11 @@ def test_review_mode_doc_is_blocked(workspace):
     assert "review mode" in blocked_reason(str(workspace / "guide.md"))
 
 
+def test_check_mode_doc_is_allowed(workspace):
+    # ...the readme is in check mode: checked by /docs-impact, but editable.
+    assert blocked_reason(str(workspace / "readme.md")) is None
+
+
 def test_direct_mode_doc_is_allowed(workspace):
     # ...and the security doc is in direct mode.
     assert blocked_reason(str(workspace / "security.md")) is None
