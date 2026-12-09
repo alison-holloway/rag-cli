@@ -102,7 +102,7 @@ class OllamaClient(BaseLLMClient):
         """Initialize Ollama client.
 
         Args:
-            model: Model name (e.g., 'llama3.1:8b'). Defaults to config.
+            model: Model name (e.g., 'llama3.2:latest'). Defaults to config.
             base_url: Ollama API URL. Defaults to config.
         """
         settings = get_settings()
@@ -245,7 +245,7 @@ class OllamaClient(BaseLLMClient):
                 model_names = [m["name"] for m in response.get("models", [])]
 
             # Check if our model is available
-            # Model names might include tags like 'llama3.1:8b'
+            # Model names might include tags like 'llama3.2:latest'
             base_model = self.model.split(":")[0]
             available = any(base_model in name for name in model_names)
 

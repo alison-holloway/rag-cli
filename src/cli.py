@@ -24,7 +24,7 @@ console = Console()
 logger = get_logger(__name__)
 
 
-def _setup_ollama(model: str = "llama3.1:8b") -> bool:
+def _setup_ollama(model: str = "llama3.2:latest") -> bool:
     """Set up Ollama service and pull the required model.
 
     Args:
@@ -101,7 +101,7 @@ def _setup_ollama(model: str = "llama3.1:8b") -> bool:
         else:
             model_names = [m["name"] for m in response.get("models", [])]
 
-        # Check if model is already pulled (handle both 'llama3.1:8b' and 'llama3.1')
+        # Check if model is already pulled (handles 'llama3.2:latest' and 'llama3.2')
         base_model = model.split(":")[0]
         model_available = any(base_model in name for name in model_names)
 
@@ -115,7 +115,7 @@ def _setup_ollama(model: str = "llama3.1:8b") -> bool:
 
     # Step 4: Pull the model
     print_info(f"Pulling model '{model}' (this may take a few minutes)...")
-    console.print("[dim]Model size: ~4.7GB for llama3.1:8b[/dim]")
+    console.print("[dim]Model size: ~2.0GB for llama3.2:latest[/dim]")
 
     try:
         import ollama
@@ -257,7 +257,7 @@ def init(ctx: click.Context, project_name: str, skip_ollama: bool) -> None:
         ollama_ready = _setup_ollama(model=ollama_model)
         if not ollama_ready:
             print_warning("Ollama setup incomplete - queries may not work")
-            print_info("Run 'ollama serve' and 'ollama pull llama3.1:8b' manually")
+            print_info("Run 'ollama serve' and 'ollama pull llama3.2:latest' manually")
     else:
         print_info("Skipped Ollama setup")
 
@@ -475,7 +475,7 @@ def query(
             if llm == "ollama":
                 print_error("Ollama is not running.")
                 print_info("Start Ollama with: ollama serve")
-                print_info("Then pull a model: ollama pull llama3.1:8b")
+                print_info("Then pull a model: ollama pull llama3.2:latest")
             else:
                 print_error("Claude API is not available.")
                 print_info("Set your API key: export ANTHROPIC_API_KEY=your_key")

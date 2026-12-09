@@ -97,7 +97,7 @@ This will:
 - Create the necessary folders for storing data
 - Set up the vector database for document search
 - Start Ollama (if not running)
-- Download the AI model (~4.7GB) if not already available
+- Download the AI model (~2.0GB) if not already available
 
 You'll see progress messages as each step completes. Once done, you're ready to start adding documents!
 
@@ -159,7 +159,7 @@ rag-cli config get llm.ollama_model
 |---------|-------------|---------|
 | `llm.default_provider` | AI provider (ollama or claude) | `ollama` |
 | `llm.ollama_url` | Ollama server address | `http://localhost:11434` |
-| `llm.ollama_model` | Which Ollama model to use | `llama3.1:8b` |
+| `llm.ollama_model` | Which Ollama model to use | `llama3.2:latest` |
 | `llm.temperature` | Creativity level (0.0-2.0) | `0.3` |
 | `llm.max_tokens` | Maximum response length | `2000` |
 | `embedding.model` | Model for document search | `BAAI/bge-small-en-v1.5` |
@@ -173,7 +173,7 @@ To change settings, create a `.env` file in the project folder:
 
 ```bash
 # Example .env file
-OLLAMA_MODEL=llama3.2
+OLLAMA_MODEL=llama3.1:8b
 LLM_TEMPERATURE=0.5
 TOP_K_RESULTS=10
 ```
@@ -653,7 +653,7 @@ rag-cli add /path/to/your/documents/
 **Solution:**
 Pull the model manually:
 ```bash
-ollama pull llama3.1:8b
+ollama pull llama3.2:latest
 ```
 
 #### Web UI shows blank page
@@ -686,7 +686,7 @@ ollama pull llama3.1:8b
 **Problem:** Answers take a very long time to generate.
 
 **Solutions:**
-- Use a smaller model: Set `OLLAMA_MODEL=llama3.2` in your `.env` file
+- Use a smaller model: `llama3.2:latest` (the default, ~2.0GB) is already the lightest of the Llama options; avoid larger variants like `llama3.1:8b` or `llama3.1:70b` on constrained hardware
 - Reduce context: Use `--top-k 3` instead of higher values
 - Ensure Ollama has enough memory (close other applications)
 

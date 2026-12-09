@@ -151,7 +151,7 @@ React/Vite web UI with Tauri desktop wrapper:
 
 Settings are loaded from environment variables. Copy `.env.example` to `.env`:
 
-- `OLLAMA_MODEL` - Default: llama3.1:8b
+- `OLLAMA_MODEL` - Default: llama3.2:latest
 - `DEFAULT_LLM_PROVIDER` - "ollama" (free) or "claude"
 - `ANTHROPIC_API_KEY` - Required for Claude (set in `.env`)
 - `CHUNK_SIZE` / `CHUNK_OVERLAP` - Text chunking (1200/200)

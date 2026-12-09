@@ -107,7 +107,7 @@ The `init` command automatically:
 - Creates necessary directories
 - Initializes the vector database
 - Starts Ollama if not running
-- Downloads the LLM model (~4.7GB) if not already pulled
+- Downloads the LLM model (~2.0GB) if not already pulled
 
 ## Commands
 
@@ -150,7 +150,7 @@ This command:
 2. Initializes the ChromaDB vector store
 3. Checks if Ollama is installed
 4. Starts Ollama service if not running
-5. Downloads the LLM model (`llama3.1:8b`) if not already available
+5. Downloads the LLM model (`llama3.2:latest`) if not already available
 
 **Options:**
 - `--skip-ollama`: Skip automatic Ollama setup (for manual configuration)
@@ -351,7 +351,7 @@ rag-cli config list
 rag-cli config get llm.ollama_model
 
 # Set a configuration value
-rag-cli config set llm.ollama_model llama3.1:8b
+rag-cli config set llm.ollama_model llama3.2:latest
 ```
 
 Settings use dot notation (e.g., `llm.ollama_model`, `chunking.chunk_size`). Configuration can also be set via environment variables or `.env` file.
@@ -387,7 +387,7 @@ Configuration is loaded from environment variables and `.env` files.
 ```bash
 # LLM Settings
 DEFAULT_LLM_PROVIDER=ollama  # or 'claude'
-OLLAMA_MODEL=llama3.1:8b
+OLLAMA_MODEL=llama3.2:latest
 OLLAMA_BASE_URL=http://localhost:11434
 LLM_TEMPERATURE=0.3
 MAX_TOKENS=2000
@@ -558,7 +558,7 @@ Response:
 ```json
 {
   "llm_provider": "ollama",
-  "llm_model": "llama3.1:8b",
+  "llm_model": "llama3.2:latest",
   "top_k": 8,
   "temperature": 0.3,
   "chunk_size": 1200,
@@ -938,7 +938,8 @@ rag-cli-project/
 │   └── adr/               # Architecture Decision Records
 │       ├── README.md      # ADR index
 │       ├── 0001-python-version-compatibility.md
-│       └── 0002-embedding-model-upgrade.md
+│       ├── 0002-embedding-model-upgrade.md
+│       └── 0003-default-ollama-model.md
 ├── requirements.txt        # Core dependencies
 ├── requirements-web.txt    # Web API dependencies
 ├── start-web.sh           # Start web application
@@ -1138,10 +1139,10 @@ Failed to pull model: ...
 **Solution:** Pull the model manually:
 
 ```bash
-ollama pull llama3.1:8b
+ollama pull llama3.2:latest
 ```
 
-Ensure you have sufficient disk space (~4.7GB for llama3.1:8b).
+Ensure you have sufficient disk space (~2.0GB for llama3.2:latest).
 
 ### Claude API Not Available
 
