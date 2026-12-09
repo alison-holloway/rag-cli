@@ -5,7 +5,8 @@ It receives the tool call as JSON on stdin. If the file is a managed doc in
 review mode, it exits with code 2: Claude Code then cancels the edit and shows
 Claude the message, which points it to /docs-impact instead.
 
-Docs in "direct" mode, and every other file, are let through (exit code 0).
+Docs in "check" or "direct" mode, and every other file, are let through
+(exit code 0).
 Switch a doc's mode in docs_impact/managed_docs.toml.
 """
 

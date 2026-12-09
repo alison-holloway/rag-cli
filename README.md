@@ -789,7 +789,7 @@ Click the **Settings** button in the header to configure query parameters:
 
 **Temperature:**
 - Controls response creativity/randomness
-- Range: 0.0-1.0 (default: 0.7)
+- Range: 0.0-1.0 (default: 0.3, set by `LLM_TEMPERATURE` in `.env`)
 - Lower = more focused and deterministic
 - Higher = more creative and varied
 

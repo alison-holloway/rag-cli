@@ -52,7 +52,7 @@ claude = []  # anthropic is now a core dependency; kept for backwards compatibil
 
 [project.scripts]
 rag-cli = "src.cli:main"
-docs-impact-apply = "docs_impact.workflow.apply_updates:main"  # see docs_impact/README.md
+docs-impact-apply = "docs_impact.workflow.apply_updates:run"  # see docs_impact/README.md
 
 [tool.setuptools.packages.find]
 where = ["."]

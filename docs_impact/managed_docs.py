@@ -1,8 +1,12 @@
 """Reads managed_docs.toml: which docs docs-impact manages, and each one's mode.
 
 The MCP server, apply_updates.py and the guard_docs.py hook all read the
-settings through this one file, so they always agree about which docs are
-in "review" mode (proposals only) and which are in "direct" mode.
+settings through this one file, so they always agree on each doc's mode:
+
+    mode      /docs-impact checks it    Claude may edit it directly
+    review    yes                       no (the guard hook blocks it)
+    check     yes                       yes
+    direct    no                        yes
 """
 
 import os
@@ -13,7 +17,8 @@ import tomllib
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_SETTINGS = Path(__file__).resolve().parent / "managed_docs.toml"
-MODES = ("review", "direct")
+MODES = ("review", "check", "direct")
+CHECKED_MODES = ("review", "check")  # the modes /docs-impact looks at
 
 
 @dataclass(frozen=True)
@@ -22,7 +27,7 @@ class ManagedDoc:
 
     id: str  # short name used by the MCP tools, e.g. "user-guide"
     path: Path  # absolute path to the Markdown file
-    mode: str  # "review" or "direct"
+    mode: str  # "review", "check" or "direct"
 
     @property
     def display_path(self) -> str:
@@ -56,15 +61,15 @@ def load_managed_docs() -> list[ManagedDoc]:
     return docs
 
 
-def review_docs() -> list[ManagedDoc]:
-    """Only the docs in review mode: the ones the MCP server exposes."""
-    return [doc for doc in load_managed_docs() if doc.mode == "review"]
+def checked_docs() -> list[ManagedDoc]:
+    """Docs in review or check mode: the ones /docs-impact and the MCP server use."""
+    return [doc for doc in load_managed_docs() if doc.mode in CHECKED_MODES]
 
 
-def get_review_doc(doc_id: str) -> ManagedDoc:
-    """Look up a review-mode doc by its id, with a helpful error if it isn't one."""
-    for doc in review_docs():
+def get_checked_doc(doc_id: str) -> ManagedDoc:
+    """Look up a checked doc by its id, with a helpful error if it isn't one."""
+    for doc in checked_docs():
         if doc.id == doc_id:
             return doc
-    available = ", ".join(d.id for d in review_docs()) or "none"
-    raise KeyError(f"Unknown or non-review doc {doc_id!r}. Review docs: {available}")
+    available = ", ".join(d.id for d in checked_docs()) or "none"
+    raise KeyError(f"Unknown or unchecked doc {doc_id!r}. Checked docs: {available}")

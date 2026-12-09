@@ -33,6 +33,14 @@ Click **Delete** to remove a document.
 Run `rag-cli remove`.
 """
 
+SAMPLE_README = """\
+# Sample README
+
+## Settings
+
+Use the Context Chunks slider.
+"""
+
 SAMPLE_SECURITY = """\
 # Security Guide
 
@@ -44,9 +52,10 @@ Error messages show file names, never full paths.
 
 @pytest.fixture
 def workspace(tmp_path: Path, monkeypatch) -> Path:
-    """Temp docs, settings file and reviews folder, wired in via env vars."""
+    """Temp docs (one per mode), settings and reviews folder, via env vars."""
     (tmp_path / "guide.md").write_text(SAMPLE_GUIDE)
     (tmp_path / "security.md").write_text(SAMPLE_SECURITY)
+    (tmp_path / "readme.md").write_text(SAMPLE_README)
     (tmp_path / "settings.toml").write_text(
         f"""
 [[doc]]
@@ -58,6 +67,11 @@ mode = "review"
 id = "security"
 path = "{tmp_path / "security.md"}"
 mode = "direct"
+
+[[doc]]
+id = "readme"
+path = "{tmp_path / "readme.md"}"
+mode = "check"
 """
     )
     monkeypatch.setenv("DOCS_IMPACT_SETTINGS", str(tmp_path / "settings.toml"))

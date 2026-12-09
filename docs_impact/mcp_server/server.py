@@ -19,7 +19,7 @@ from mcp.server import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 
-from docs_impact.managed_docs import get_review_doc, review_docs
+from docs_impact.managed_docs import checked_docs, get_checked_doc
 from docs_impact.mcp_server import proposals
 from docs_impact.mcp_server.guide import find_section, load_sections
 from docs_impact.mcp_server.search import search_sections
@@ -28,7 +28,7 @@ mcp = MCPServer(
     "docs-impact",
     instructions=(
         "Read, search and propose updates to this project's managed docs "
-        "(the user guide and security guide). You cannot edit the docs: "
+        "(user guide, security guide and READMEs). You cannot edit the docs: "
         "propose changes and a human approves them."
     ),
 )
@@ -38,7 +38,7 @@ READ_ONLY = ToolAnnotations(read_only_hint=True)
 def lookup(doc: str, section_id: str | None = None):
     """Turn a bad doc or section id into an error message the agent can act on."""
     try:
-        managed = get_review_doc(doc)
+        managed = get_checked_doc(doc)
         return (managed, find_section(managed, section_id)) if section_id else managed
     except KeyError as e:
         raise ToolError(str(e.args[0])) from e
@@ -51,7 +51,7 @@ def lookup(doc: str, section_id: str | None = None):
 def list_sections(doc: str | None = None) -> list[dict]:
     """List every section of the managed docs (or of one doc): its doc, id,
     heading, level and position. Use the doc and id with get_section."""
-    docs = [lookup(doc)] if doc else review_docs()
+    docs = [lookup(doc)] if doc else checked_docs()
     return [
         {
             "doc": s.doc,

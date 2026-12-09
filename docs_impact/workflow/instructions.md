@@ -31,6 +31,10 @@ removed option, a changed default, a renamed label, a new error message,
 different behaviour. Internal changes (refactors, log messages, variable
 names) that a user never sees need no doc update.
 
+The README files (`check` mode) are for developers, so for them also count
+changes a developer would notice: commands and options, API endpoints,
+configuration, and new or removed files in the project structure.
+
 ## 3. Find the affected sections
 
 For each user-visible change:
@@ -42,8 +46,8 @@ For each user-visible change:
 3. Semantic search can miss passing mentions. Also search the managed docs
    for the exact old strings (for example `--top-k`, `Context Chunks`,
    `Default: 5`) with `grep -n`, limited to the files in
-   `docs_impact/managed_docs.toml` whose `mode` is `review`. For example:
-   `grep -n -e "--top-k" -e "Default: 5" docs/USER_GUIDE.md docs/SECURITY.md`
+   `docs_impact/managed_docs.toml` whose `mode` is `review` or `check`. For example:
+   `grep -n -e "--top-k" -e "Default: 5" docs/USER_GUIDE.md docs/SECURITY.md README.md`
 4. Read each candidate with `get_section`, and keep only the sections whose
    text is actually wrong or incomplete after the change.
 

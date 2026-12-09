@@ -39,17 +39,17 @@ async def test_the_server_offers_exactly_these_tools():
     }
 
 
-async def test_only_review_mode_docs_are_exposed(workspace):
-    # In the test settings, user-guide is "review" and security is "direct".
+async def test_review_and_check_docs_are_exposed_direct_docs_are_not(workspace):
+    # Test settings: user-guide is "review", readme is "check", security "direct".
     result = await call("list_sections")
     docs = {s["doc"] for s in result.structured_content["result"]}
-    assert docs == {"user-guide"}
+    assert docs == {"user-guide", "readme"}
 
     result = await call(
         "get_section", doc="security", section_id="Error Message Security"
     )
     assert result.is_error
-    assert "non-review doc" in text_of(result)
+    assert "unchecked doc" in text_of(result)
 
 
 async def test_get_section_returns_the_text(workspace):

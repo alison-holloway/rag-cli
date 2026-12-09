@@ -1,8 +1,10 @@
 # Docs managed by docs-impact, and how each one is allowed to change.
 #
-# mode = "review"  Changes only arrive as /docs-impact proposals that you approve.
+# mode = "review"  /docs-impact checks it and proposes updates for you to approve.
 #                  Claude Code is blocked from editing the file directly (see
 #                  docs_impact/workflow/guard_docs.py).
+# mode = "check"   /docs-impact checks it and proposes updates too, but Claude can
+#                  also edit it directly when you ask, e.g. while building a feature.
 # mode = "direct"  Claude updates the doc itself while it changes code, following
 #                  the Documentation Update Checklist in CLAUDE.md. /docs-impact
 #                  skips the doc.
@@ -16,3 +18,18 @@ mode = "review"
 id = "security"
 path = "docs/SECURITY.md"
 mode = "review"
+
+[[doc]]
+id = "readme"
+path = "README.md"
+mode = "check"
+
+[[doc]]
+id = "frontend-readme"
+path = "frontend/README.md"
+mode = "check"
+
+[[doc]]
+id = "desktop-readme"
+path = "desktop/README.md"
+mode = "check"

@@ -27,7 +27,7 @@ flowchart LR
         read["Read<br/>list_sections · get_section · search_guide"]
         propose["Propose<br/>start_review · propose_update · finish_review"]
     end
-    read -. reads .-> docs[("USER_GUIDE.md<br/>SECURITY.md")]
+    read -. reads .-> docs[("USER_GUIDE.md · SECURITY.md<br/>README files")]
     propose -- writes --> review["Review file<br/>docs_impact/reviews/"]
     review --> you{"You approve<br/>or reject"}
     you --> apply["apply_updates.py"]
@@ -42,7 +42,7 @@ flowchart LR
    file**. The docs themselves are not touched.
 4. You read the review file and mark each proposal `approved` or `rejected`.
 5. You run `apply_updates.py`, which applies only the approved proposals, on a
-   new branch, ready for a pull request.
+   new branch started from `main`, ready for a pull request.
 
 ### Three MCP words
 
@@ -60,7 +60,7 @@ In the order I'd explain it:
 
 | File | What it does |
 |---|---|
-| `managed_docs.toml` | **The switch.** Lists the managed docs and each one's mode: `review` (changes only by approved proposal) or `direct` (Claude updates it while coding, as before). |
+| `managed_docs.toml` | **The switch.** Lists the managed docs and each one's mode: `review`, `check` or `direct` (see [the three modes](#the-three-modes)). |
 | `managed_docs.py` | Reads that file. The server, the apply script and the guard hook all use it, so they always agree. |
 | `mcp_server/server.py` | **The MCP server.** Creates the server and registers six tools. Read this file to see everything an agent is allowed to do, and notice that there's no "edit" tool. |
 | `mcp_server/guide.py` | Splits a Markdown doc into sections (our "articles"). Each section's id is its heading path, such as `CLI Interface > Managing Documents`. It ignores `#` lines inside code blocks. |
@@ -68,7 +68,7 @@ In the order I'd explain it:
 | `mcp_server/proposals.py` | Writes proposals to the review file, and reads them back for the apply step. It writes only to `reviews/`. |
 | `workflow/product_diff.py` | Prints what changed in the *product* on this branch compared with `main`: CLI, web UI components and API. Tests, build files, styling and docs are filtered out. |
 | `workflow/instructions.md` | The agent's step-by-step instructions, in plain English. The slash command points here. |
-| `workflow/apply_updates.py` | You run this, as `docs-impact-apply`. It's a plain script, deliberately *not* an MCP tool: if applying were a tool, any connected agent could call it. It applies approved proposals on a new branch and skips any proposal whose section has changed since it was written. |
+| `workflow/apply_updates.py` | You run this, as `docs-impact-apply`. It's a plain script, deliberately *not* an MCP tool: if applying were a tool, any connected agent could call it. It applies approved proposals on a new branch started from `main` (so docs never stack on a product branch) and skips any proposal whose section has changed since it was written. |
 | `workflow/guard_docs.py` | A Claude Code hook that blocks direct edits to a doc in `review` mode. |
 | `reviews/` | One review file per branch: the evidence from each run. |
 | `tests/` | Tests for the behaviour that matters (see below). |
@@ -81,7 +81,7 @@ In the order I'd explain it:
 | `.mcp.json` (repo root) | Claude Code looks here for a project's MCP servers. It says: start `python -m docs_impact.mcp_server.server`. |
 | `.claude/commands/docs-impact.md` | Claude Code looks here for project slash commands. One line, pointing at `workflow/instructions.md`, plus the list of tools the command may use without asking. |
 | `.claude/settings.json` | Claude Code looks here for project hooks. It runs `guard_docs.py` before every file edit. |
-| `CLAUDE.md` | A short paragraph telling Claude about the review/direct switch, added to the existing Documentation Update Checklist. |
+| `CLAUDE.md` | A short paragraph telling Claude about the three modes, added to the existing Documentation Update Checklist. |
 | `README.md` (main) | A link to this walkthrough. |
 | `pyproject.toml` | Registers the short `docs-impact-apply` command, the same way rag-cli registers `rag-cli`. |
 
@@ -110,15 +110,25 @@ confidence, so reviewing is quick, and `apply_updates.py` applies nothing that
 isn't marked `approved`. It also refuses to overwrite a section that has changed
 since the proposal was written.
 
-### The review/direct switch
+### The three modes
 
-Before this prototype, Claude updated `USER_GUIDE.md` while coding, because
+Before this prototype, Claude updated the docs while coding, because
 CLAUDE.md's checklist told it to. Now each managed doc has a mode in
 `managed_docs.toml`:
 
-- **`review`** (the default): Claude doesn't edit the doc directly. A hook
-  (`guard_docs.py`) blocks it if it tries, and changes come only through
-  `/docs-impact` proposals that you approve.
+| Mode | `/docs-impact` checks it | Claude may edit it directly | Used for |
+|---|---|---|---|
+| `review` | Yes | No: the hook blocks it | `docs/USER_GUIDE.md`, `docs/SECURITY.md` |
+| `check` | Yes | Yes, when you ask | `README.md`, `frontend/README.md`, `desktop/README.md` |
+| `direct` | No | Yes | (none at the moment) |
+
+- **`review`**: customer-facing help. Changes come only through `/docs-impact`
+  proposals that you approve. If Claude tries to edit the file directly, the
+  guard hook (`guard_docs.py`) blocks it.
+- **`check`**: developer-facing READMEs. `/docs-impact` still checks them and
+  proposes updates, but you can also ask Claude to update them directly as you
+  build a feature, as before. Test 3 showed why this mode exists: the main
+  README described the renamed setting too, but wasn't checked.
 - **`direct`**: the old behaviour. Claude updates the doc as it codes, and
   `/docs-impact` leaves it alone.
 
@@ -181,14 +191,14 @@ pytest docs_impact/tests -v
   blocks aren't mistaken for headings, and no text is lost (checked against the
   real docs too).
 - `test_server_tools.py`: calls the tools through a real MCP client. It checks
-  that the server offers exactly six tools, that `direct`-mode docs aren't
+  that the server offers exactly six tools, that `review` and `check` docs are exposed but `direct`-mode docs aren't
   exposed, and that `propose_update` writes the review file and **never** the
   doc.
 - `test_apply_updates.py`: only approved proposals are applied, nothing changes
   until something is approved, and a stale proposal is skipped, not forced in.
 - `test_product_diff.py`: tests, styling, build files and docs don't count as
   product changes.
-- `test_guard_docs.py`: the hook blocks review-mode docs and allows everything
+- `test_guard_docs.py`: the hook blocks review-mode docs and allows check-mode docs and everything
   else, run the way Claude Code runs it.
 
 ## Results on real changes

@@ -13,7 +13,7 @@ import hashlib
 import os
 from pathlib import Path
 
-from docs_impact.managed_docs import review_docs
+from docs_impact.managed_docs import checked_docs
 from docs_impact.mcp_server.guide import load_sections
 from src.chunker import TextChunker
 from src.vector_store import VectorStore
@@ -27,9 +27,9 @@ def index_dir() -> Path:
 
 
 def docs_fingerprint() -> str:
-    """A hash of every review-mode doc. If a doc changes, so does this."""
+    """A hash of every checked doc. If a doc changes, so does this."""
     digest = hashlib.sha256()
-    for doc in review_docs():
+    for doc in checked_docs():
         digest.update(doc.id.encode())
         digest.update(doc.path.read_bytes())
     return digest.hexdigest()
@@ -44,7 +44,7 @@ def open_index() -> VectorStore:
     if not fingerprint_file.exists() or fingerprint_file.read_text() != fingerprint:
         store.clear()
         chunker = TextChunker(chunk_size=800, chunk_overlap=100)
-        for doc in review_docs():
+        for doc in checked_docs():
             for section in load_sections(doc):
                 # Prefix the heading path so headings count in search.
                 text = f"{section.section_id}\n\n{section.text}"
