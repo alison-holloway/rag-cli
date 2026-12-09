@@ -5,6 +5,19 @@ says which sections are affected and why, and drafts the updates for a person to
 approve. At its core is an **MCP server** that gives any AI agent controlled
 access to the docs: it can read, search and propose, but never edit.
 
+**Contents:**
+[The problem](#the-problem) ·
+[How it works](#how-it-works) ·
+[A tour of the folder](#a-tour-of-the-folder) ·
+[Why MCP?](#why-expose-the-docs-through-mcp) ·
+[Why human approval?](#why-a-human-approves-every-change) ·
+[The three modes](#the-three-modes) ·
+[How to run it](#how-to-run-it) ·
+[Tests](#what-the-tests-check) ·
+[Automatic checks on pull requests](#automatic-checks-on-pull-requests) ·
+[Results on real changes](#results-on-real-changes) ·
+[Running it against a real help centre](#running-it-against-a-real-help-centre)
+
 ## The problem
 
 Help content falls behind the product. A developer adds an option, changes a

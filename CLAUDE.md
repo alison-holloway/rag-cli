@@ -103,6 +103,17 @@ python tools/reingest_with_new_embeddings.py --dry-run    # Preview migration
 python tools/compare_embeddings.py --old MODEL1 --new MODEL2  # Compare models
 ```
 
+**Docs impact check (keeps docs in step with product changes):** see [docs_impact/README.md](docs_impact/README.md)
+```bash
+pip install -r docs_impact/requirements.txt  # MCP Python SDK (Python 3.11+); then pip install -e .
+/docs-impact                                 # In Claude Code: check this branch, draft proposals
+docs-impact-apply                            # Apply approved proposals on docs-updates/<branch> (from main)
+docs-impact-apply docs_impact/reviews/X.md   # Apply a specific (e.g. downloaded) review file
+pytest docs_impact/tests -v                  # docs-impact tests
+```
+The `docs-impact` GitHub Action (`.github/workflows/docs-impact.yml`) runs the same check on PRs that
+change product code and comments; it needs the `ANTHROPIC_API_KEY` repository secret.
+
 ## Architecture
 
 ### Core RAG Pipeline (`src/`)

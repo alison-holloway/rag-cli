@@ -2,7 +2,7 @@
 
 A Retrieval-Augmented Generation (RAG) system for querying your documents using local LLMs. Available as a CLI, REST API, Web UI, or native macOS Desktop App.
 
-> **docs-impact prototype:** an MCP server and Claude Code workflow that spots product changes affecting the user docs and drafts updates for approval. See [docs_impact/README.md](docs_impact/README.md).
+> **docs-impact prototype:** an MCP server and Claude Code workflow that spots product changes affecting the docs and drafts updates for approval. See [Docs Impact Check](#docs-impact-check), and the full walkthrough in [docs_impact/README.md](docs_impact/README.md).
 
 ## Table of Contents
 
@@ -19,6 +19,7 @@ A Retrieval-Augmented Generation (RAG) system for querying your documents using 
 - [macOS Desktop App](#macos-desktop-app) - Native desktop application
 - [Development](#development)
 - [Tools](#tools) - HTML scraper and DITA chunker
+- [Docs Impact Check](#docs-impact-check) - Keep the docs in step with product changes
 - [Troubleshooting](#troubleshooting)
 - [License](#license)
 - [Acknowledgments](#acknowledgments)
@@ -1141,6 +1142,69 @@ python tools/compare_embeddings.py --output comparison.md --verbose
 ```
 
 See [docs/adr/0002-embedding-model-upgrade.md](docs/adr/0002-embedding-model-upgrade.md) for the rationale behind the default embedding model choice.
+
+## Docs Impact Check
+
+docs-impact notices when a product change (CLI, REST API or Web UI) affects the
+docs, says which sections are affected and why, and drafts updates for a person
+to approve. Nothing in the docs changes until you approve it. The full
+walkthrough, including test results, is in [docs_impact/README.md](docs_impact/README.md).
+
+It works through an MCP server (`docs_impact/mcp_server/`) that lets an AI agent
+read, search and *propose* changes to the docs, but never edit them.
+
+**Docs it checks** (set in [docs_impact/managed_docs.toml](docs_impact/managed_docs.toml)):
+
+| Doc | Mode | What that means |
+|-----|------|-----------------|
+| `docs/USER_GUIDE.md`, `docs/SECURITY.md` | `review` | Changed only through approved proposals; direct edits by Claude Code are blocked |
+| `README.md`, `frontend/README.md`, `desktop/README.md` | `check` | Checked and proposals drafted, but can also be edited directly |
+
+### Setup
+
+```bash
+pip install -r docs_impact/requirements.txt   # the MCP Python SDK (needs Python 3.11+)
+pip install -e .                              # adds the docs-impact-apply command
+```
+
+The first time you start Claude Code in the repo, approve the `docs-impact` MCP
+server (or use `/mcp`). `claude mcp list` should then show it as connected.
+
+### Checking a branch yourself
+
+1. On a feature branch with a committed product change, type `/docs-impact` in Claude Code.
+2. Open `docs_impact/reviews/<branch>.md` and set each proposal's `Decision` to
+   `approved` or `rejected` (you can edit a draft first).
+3. Run `docs-impact-apply`. It applies only the approved proposals, on a new
+   `docs-updates/<branch>` branch started from `main`, and switches you onto it.
+   Nothing is pushed.
+
+### Automatic check on pull requests
+
+A GitHub Action ([.github/workflows/docs-impact.yml](.github/workflows/docs-impact.yml))
+runs the same check on every pull request that changes `src/`, `backend/` or
+`frontend/src/`, and posts the review as a single PR comment, updated on each
+push.
+
+- **Comment only:** it never edits, commits or pushes, and it doesn't block merging.
+- **To apply from a PR comment:** download the review file from the run
+  (`gh run download <run id> -n docs-impact-review -D docs_impact/reviews/`), set
+  the decisions, then run `docs-impact-apply <file>`.
+- **Pull requests from forks are skipped**, because they don't get the repository's secrets.
+- **Cost:** each run uses Anthropic API tokens. The first run took under 4 minutes and cost about $0.19.
+
+**One-time setup: the `ANTHROPIC_API_KEY` secret.** The workflow needs an
+Anthropic API key saved as a repository secret. It doesn't use your `.env` file.
+
+1. Create a key in the [Anthropic Console](https://console.anthropic.com). Use a
+   separate key just for this workflow (for example `rag-cli-docs-impact-ci`) so
+   you can revoke it on its own, and set a spending limit if you can.
+2. Add it to GitHub, either:
+   - in your own terminal: `gh secret set ANTHROPIC_API_KEY`, then paste the key when asked (it isn't shown), or
+   - on GitHub: **Settings › Secrets and variables › Actions › New repository secret**, named `ANTHROPIC_API_KEY`.
+3. Check with `gh secret list`. It shows the name, never the value.
+
+No Claude GitHub App is needed: the workflow uses its own GitHub token.
 
 ## Troubleshooting
 
