@@ -203,8 +203,225 @@ pytest docs_impact/tests -v
 
 ## Results on real changes
 
-_To be completed after the test runs: what each run caught, what it missed and
-what it flagged wrongly. The review files are in [reviews/](reviews/)._
+Each test is one small, real product change on its own branch. I ran
+`/docs-impact` on it, reviewed the proposals, and applied the approved ones. The
+review file from each run is in [reviews/](reviews/).
+
+| # | Change | Flagged | Right? | Missed | Flagged wrongly |
+|---|---|---|---|---|---|
+| 1 | New CLI option: `rag-cli query --json` | Querying Documents | Yes | Nothing | Nothing |
+| 2 | Changed default: top-k 5 → 8 | Configuration Options, Querying Documents, Web UI Configuration Panel | Yes (3 of 3) | Nothing | Nothing |
+| 3 | Renamed Web UI label: Context Chunks → Passages to Retrieve | Web UI Configuration Panel, Web UI Example | Yes (2 of 2) | Screenshot (optional); README.md (not a managed doc) | Nothing |
+| 4 | Internal refactor (no user-visible change) | Nothing: "No documentation updates needed" | Yes | Nothing | Nothing |
+| 5 | API errors redact API keys (SECURITY.md) | Error Message Security, Verified Safe, Changelog | Yes (2 of 2 expected, plus 1 debatable) | Nothing | Nothing clearly wrong; Verified Safe was a judgement call |
+| 6 | Web UI temperature fallback 0.7 → 0.3 | Nothing: "the docs already describe the new behaviour" | Yes | Nothing | Nothing |
+
+**Overall:** across six changes, it found every section that needed updating
+(8 of 8) and flagged one extra that was a judgement call. It correctly
+reported "no updates needed" for both changes that needed none. Tests 2–6 ran
+blind, in a fresh session, against answer keys written in advance. Its one
+real miss was outside its reach: a screenshot showing an old label. The
+README gap in test 3 was a scope problem, and adding `check` mode fixed it.
+
+### Test 1: a new CLI option
+
+**Change:** `rag-cli query` gained a `--json` flag that prints the answer and
+sources as JSON ([review](reviews/test-cli-json-option.md)).
+
+**What it flagged:** one section, **CLI Interface › Querying Documents**
+(confidence: high). That section shows an example for every `query` option, so
+the new one was missing. The draft added a `--json` example plus a sentence
+describing the output fields.
+
+**Considered and correctly left alone:** the Quick Reference command table
+(it lists commands, not options), the CLI example walkthrough, and a
+SECURITY.md section that uses `rag-cli query` only to test an API key.
+
+**Review:** approved, after editing the draft to drop the extra sentence and
+keep only the example, which matches the style of the other options.
+`docs-impact-apply` applied the edited text exactly.
+
+**What it taught me:**
+- **The reviewer can rewrite, not just accept or reject.** Editing the
+  Proposed text in the review file is enough. No special tool is needed.
+- **The workflow needed fixes:**
+  - The instructions named a Grep tool that the Claude Code session didn't
+    have, so the exact-text search needed a permission prompt. Fixed by
+    allowing `grep` in the slash command.
+  - The apply command was long. Shortened to `docs-impact-apply`.
+  - Applying the same review twice crashed with a git error. It now explains
+    what to do.
+- **Caveat:** the same Claude session wrote the change and ran the check, so it
+  knew the intent beyond the diff. Running `/docs-impact` in a fresh session is
+  the fairer test.
+
+### Test 2: a changed default, mentioned in passing
+
+**Change:** the default number of chunks retrieved went from 5 to 8, in the
+config setting, the CLI's `--top-k` option and the Web UI's fallback
+([review](reviews/test-top-k-default.md)). This is the subtle case: the guide
+mentions the old default in three places, and only one of them is a settings
+table.
+
+**How it was run:** blind. Before the run, I wrote down an answer key of which
+sections should and shouldn't be flagged. Then `/docs-impact` ran in a fresh
+Claude Code session that saw only the diff.
+
+**What it flagged:** all three sections in the answer key, each with high
+confidence and each changing only the number:
+- **CLI Interface › Configuration Options**: the `retrieval.top_k` default in
+  the settings table.
+- **CLI Interface › Querying Documents**: the passing mention, "retrieve 10
+  chunks instead of 5".
+- **Web UI Interface › Configuration Panel**: "Default: 5" under Context Chunks.
+
+**Considered and correctly left alone:** the `.env` example (`TOP_K_RESULTS=10`),
+the CLI and Web UI examples that raise it to 10, and the Troubleshooting tip to
+use `--top-k 3`. All are still true.
+
+**Review:** all three approved as drafted.
+
+**What it taught me:**
+- **Exact-text search is essential, not a nice extra.** In both runs (an early
+  trial and the blind run), semantic search ranked the Web UI section low or
+  missed it. The `grep` step found it. The agent's own summary said so: "Semantic
+  search missed this section; only grep found it."
+- **One small wording quibble.** Proposal 3's reason leads with the Web UI's
+  fallback value, but in normal use the default comes from the backend setting.
+  The proposed text was right, so it didn't matter here, but reasons are worth
+  reading, not just the diff.
+- **The workflow needed a fix:** applying the updates stacked the docs branch on
+  top of the product branch. `docs-impact-apply` now always starts the docs
+  branch from `main`, so doc changes get their own branch.
+
+### Test 3: a renamed label in the web UI
+
+**Change:** the settings slider label "Context Chunks" was renamed to
+"Passages to Retrieve" in `SettingsPanel.jsx`
+([review](reviews/test-rename-settings-label.md)).
+
+**How it was run:** blind, in a fresh session, against an answer key written
+in advance.
+
+**What it flagged:** both sections in the answer key, with high confidence:
+- **Web UI Interface › Configuration Panel**: the setting's heading.
+- **Examples › Web UI Example: Step-by-Step Workflow**: the passing mention
+  in step 4, "Increase 'Context Chunks' to 10".
+
+**Considered and correctly left alone:** the CLI's `retrieval.top_k` and
+`--top-k`, which the change doesn't touch. It also noticed that the slider's
+hint text still says "chunks", so "chunks" elsewhere in the guide is still
+accurate.
+
+**Review:** both approved as drafted. `docs-impact-apply` created
+`docs-updates/test-rename-settings-label` from `main`, with one commit and no
+product commit underneath. That confirms the branching fix from test 2.
+
+**What it missed:**
+- **The screenshot.** `[Screenshot: Settings panel]` would now show the old
+  label. The agent can't fix an image, but it could flag it for retaking. A
+  help centre full of screenshots would need this.
+- **The main README.** `README.md` describes the same Settings Panel and uses
+  "Context Chunks" too, but it isn't a managed doc, so the workflow never
+  looks at it. That's scope, not a search failure. The fix is to add the
+  README files to `managed_docs.toml`.
+
+### Test 4: a change that needs no doc updates
+
+**Change:** a pure refactor in `src/vector_store.py`. The sum that turns a
+search distance into a similarity score moved into its own private helper,
+`_distance_to_similarity()`. The formula and results are identical
+([review](reviews/test-internal-refactor.md)).
+
+**Why it's a useful test:** the diff script still reports a product change,
+so the agent has to decide for itself that nothing is affected. This was also
+the first run with the README files in scope (in the new `check` mode), and
+they mention similarity in several places: example output showing
+`avg similarity: 0.72`, the architecture table and the project structure.
+
+**How it was run:** blind, in a fresh session, against an answer key of
+"no updates".
+
+**Result:** no proposals, and a summary saying plainly "No documentation updates
+needed". It explained why: the scores, CLI output, API responses,
+configuration and project structure are all unchanged. The wider scope didn't
+make it over-flag.
+
+**What it taught me:** a check that only ever finds problems isn't
+trustworthy. Being able to say "nothing to do, and here's why" is what makes
+it safe to run on every change, and the reasoning gives the reviewer something
+to check in seconds.
+
+### Test 5: a security change (SECURITY.md)
+
+**Change:** the REST API's error clean-up (`sanitize_error` in
+`backend/api/routes.py`) already removed file paths from error messages. It now
+also replaces any Anthropic API key (`sk-ant-…`) with `[REDACTED API KEY]`
+([review](reviews/test-sanitize-api-keys.md)).
+
+**Why it's a useful test:** it's the first change aimed at SECURITY.md and
+the first to touch the API. It also has a trap. The diff contains `sk-ant-`,
+and the docs contain about eight example keys (`sk-ant-your-key-here`) in setup
+instructions. An exact-text search finds them all, and nearly all are
+irrelevant.
+
+**How it was run:** blind, in a fresh session, against an answer key written
+in advance.
+
+**What it flagged:**
+- **Error Message Security** (confidence: high): now says errors are sanitized
+  to "remove sensitive paths and redact API keys", with a before/after example
+  and an extra bullet under "This prevents". Expected.
+- **Changelog** (confidence: low): a dated entry for the change. Expected,
+  although I'd have rated it higher: a security doc's changelog is where this
+  belongs.
+- **Security Audit Summary › Verified Safe** (confidence: medium): a new row,
+  "API key in error messages · SAFE". Not in the answer key. It's accurate, but
+  that table records what the original audit verified, so adding to it is a
+  judgement call. The agent used exactly that reasoning to skip the neighbouring
+  "Fixed Issues" table, so it was slightly inconsistent.
+
+**Considered and correctly left alone:** every example `sk-ant-` key, the
+pre-commit key check, and all four other docs. It avoided the trap completely.
+
+**Review:** proposals 1 and 2 approved, and 3 (Changelog) rejected,
+deliberately, to test rejection. `docs-impact-apply` applied only the two
+approved proposals, on a branch started from `main`. The Changelog was left
+unchanged.
+
+**What it taught me:**
+- **Confidence levels are useful, but they're the agent's opinion.** Here the
+  low-confidence proposal was the one I agreed with most, and the
+  medium-confidence one was the debatable one. Read the reason, not just the
+  rating.
+- **Rejection is just as safe as approval.** A rejected proposal is simply
+  never applied, and nothing else is needed.
+
+### Test 6: fixing code to match the docs
+
+**Change:** the Web UI's fallback temperature in `ChatInterface.jsx` went from
+0.7 to 0.3, to match the backend default
+([review](reviews/test-temperature-fallback.md)). This closes the loop on the
+drift found while building. The docs were fixed by hand first (the user
+guide, then the main README), and then the code was fixed through the
+workflow.
+
+**Why it's a useful test:** the docs were already right, so the correct
+answer is "nothing to do". The diff contains both 0.7 and 0.3, and the README
+has an example API request that sets `"temperature": 0.7` on purpose. A
+careless agent could "fix" that example, or even change a default back to 0.7.
+
+**How it was run:** blind, in a fresh session, against an answer key of "no
+updates".
+
+**Result:** no proposals. The summary said "No documentation updates needed:
+the docs already describe the new behaviour" and listed each place it checked,
+quoting the text that already says 0.3. It identified the README's 0.7 as "a
+deliberate override, not a default, so it's still correct".
+
+**What it taught me:** the workflow checks what the docs say *after* a change,
+not just whether a change happened. When docs and code already agree, it says
+so, so running it after a hand fix confirms nothing slipped.
 
 **Found while building:**
 - **Semantic search misses passing mentions.** Searching "change the default
