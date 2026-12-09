@@ -63,7 +63,7 @@ npm run tauri dev
 
 **Prerequisites**:
 - Node.js 20.19+ or 22.12+ (required by Vite 7; Node 18 will not work)
-- Rust and Cargo installed (macOS only — the Tauri desktop build does not run on Linux/Windows)
+- Rust and Cargo installed (the Tauri desktop build is macOS-only; on Ubuntu Linux use the Web UI instead)
 - Tauri CLI (`cargo install tauri-cli`)
 - Python 3.10+ virtual environment at project root (3.12 recommended for broadest compatibility)
 

@@ -262,14 +262,18 @@ Optimized release build sizes:
 
 ## Cross-Platform Notes
 
-While this project is optimized for macOS, Tauri supports Windows and Linux:
+**The desktop app is built and tested on macOS only.** Tauri itself can target Windows
+and Linux, and the commands below are what you would use, but neither target has been
+built or tested for this project — treat them as a starting point rather than a
+supported path. The Web UI is the supported option on Ubuntu Linux; see
+[Platform Support](../README.md#platform-support).
 
-### Windows
+### Windows (untested)
 ```bash
 npm run tauri build -- --target x86_64-pc-windows-msvc
 ```
 
-### Linux
+### Linux (untested)
 ```bash
 npm run tauri build -- --target x86_64-unknown-linux-gnu
 ```
