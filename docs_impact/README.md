@@ -197,10 +197,13 @@ what it flagged wrongly. The review files are in [reviews/](reviews/)._
   number of chunks retrieved" finds the configuration table but not "Querying
   Documents", which says `--top-k 10 # instead of 5` in passing. That's why the
   instructions also tell the agent to search for the exact old strings.
-- **The guide already has drift that a change-based check can't see.** The Web
-  UI's "Configuration Panel" section says the temperature default is 0.7; the
-  code says 0.3. This workflow only checks *changes*, so a periodic full audit
-  would be a separate job.
+- **The guide already had drift that a change-based check can't see.** The Web
+  UI's "Configuration Panel" section said the temperature default was 0.7. In
+  normal use, the UI loads 0.3 from the backend (`LLM_TEMPERATURE`); 0.7 is only
+  a fallback in `ChatInterface.jsx` for when the backend can't be reached. This
+  workflow only checks *changes*, so it could never have caught that, and a
+  periodic full audit would be a separate job. I fixed it by hand before the test
+  runs, so they start from accurate docs.
 
 ## Running it against a real help centre
 
