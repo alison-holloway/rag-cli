@@ -5,6 +5,7 @@ import pytest
 from docs_impact.managed_docs import get_review_doc
 from docs_impact.mcp_server import proposals
 from docs_impact.mcp_server.guide import find_section
+from docs_impact.workflow import apply_updates
 from docs_impact.workflow.apply_updates import apply_approved, main
 
 
@@ -82,3 +83,32 @@ def test_default_is_this_branchs_review_file(workspace, monkeypatch, capsys):
     out = capsys.readouterr().out
     assert "test-run.md" in out
     assert "Nothing changed" in out
+
+
+def test_existing_branch_gives_a_clear_message(workspace, monkeypatch):
+    """Applying the same review twice stops with advice, not a git error."""
+    proposals.start_review([])
+    propose("Querying Documents", "## Querying Documents\n\nNew text\n")
+    decide(proposals.review_path(), 1, "approved")
+    monkeypatch.setattr("sys.argv", ["docs-impact-apply"])
+    monkeypatch.setattr(apply_updates, "git", lambda *args: "")  # docs unchanged
+    monkeypatch.setattr(apply_updates, "branch_exists", lambda branch: True)
+
+    with pytest.raises(SystemExit, match="already exists"):
+        main()
+    assert "New text" not in (workspace / "guide.md").read_text()
+
+
+def test_docs_branch_starts_from_main(workspace, monkeypatch):
+    """The docs branch is created from main, not stacked on the current branch."""
+    proposals.start_review([])
+    propose("Querying Documents", "## Querying Documents\n\nNew text\n")
+    decide(proposals.review_path(), 1, "approved")
+    calls = []
+    monkeypatch.setattr("sys.argv", ["docs-impact-apply"])
+    monkeypatch.setattr(apply_updates, "git", lambda *args: calls.append(args) or "")
+    monkeypatch.setattr(apply_updates, "branch_exists", lambda branch: False)
+
+    main()
+
+    assert ("checkout", "-b", "docs-updates/test-run", "main") in calls
