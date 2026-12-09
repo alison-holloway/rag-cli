@@ -92,7 +92,7 @@ function CodeBlock({ children, className }) {
     // Auto-detect language
     try {
       return hljs.highlightAuto(code).value;
-    } catch (e) {
+    } catch {
       return code;
     }
   }, [code, language]);
