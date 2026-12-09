@@ -203,6 +203,7 @@ review file from each run is in [reviews/](reviews/).
 | 2 | Changed default: top-k 5 → 8 | Configuration Options, Querying Documents, Web UI Configuration Panel | Yes (3 of 3) | Nothing | Nothing |
 | 3 | Renamed Web UI label: Context Chunks → Passages to Retrieve | Web UI Configuration Panel, Web UI Example | Yes (2 of 2) | Screenshot (optional); README.md (not a managed doc) | Nothing |
 | 4 | Internal refactor (no user-visible change) | Nothing: "No documentation updates needed" | Yes | Nothing | Nothing |
+| 5 | API errors redact API keys (SECURITY.md) | Error Message Security, Verified Safe, Changelog | Yes (2 of 2 expected, plus 1 debatable) | Nothing | Nothing clearly wrong; Verified Safe was a judgement call |
 
 ### Test 1: a new CLI option
 
@@ -332,6 +333,51 @@ make it over-flag.
 trustworthy. Being able to say "nothing to do, and here's why" is what makes
 it safe to run on every change, and the reasoning gives the reviewer something
 to check in seconds.
+
+### Test 5: a security change (SECURITY.md)
+
+**Change:** the REST API's error clean-up (`sanitize_error` in
+`backend/api/routes.py`) already removed file paths from error messages. It now
+also replaces any Anthropic API key (`sk-ant-…`) with `[REDACTED API KEY]`
+([review](reviews/test-sanitize-api-keys.md)).
+
+**Why it's a useful test:** it's the first change aimed at SECURITY.md and
+the first to touch the API. It also has a trap. The diff contains `sk-ant-`,
+and the docs contain about eight example keys (`sk-ant-your-key-here`) in setup
+instructions. An exact-text search finds them all, and nearly all are
+irrelevant.
+
+**How it was run:** blind, in a fresh session, against an answer key written
+in advance.
+
+**What it flagged:**
+- **Error Message Security** (confidence: high): now says errors are sanitized
+  to "remove sensitive paths and redact API keys", with a before/after example
+  and an extra bullet under "This prevents". Expected.
+- **Changelog** (confidence: low): a dated entry for the change. Expected,
+  although I'd have rated it higher: a security doc's changelog is where this
+  belongs.
+- **Security Audit Summary › Verified Safe** (confidence: medium): a new row,
+  "API key in error messages · SAFE". Not in the answer key. It's accurate, but
+  that table records what the original audit verified, so adding to it is a
+  judgement call. The agent used exactly that reasoning to skip the neighbouring
+  "Fixed Issues" table, so it was slightly inconsistent.
+
+**Considered and correctly left alone:** every example `sk-ant-` key, the
+pre-commit key check, and all four other docs. It avoided the trap completely.
+
+**Review:** proposals 1 and 2 approved, and 3 (Changelog) rejected,
+deliberately, to test rejection. `docs-impact-apply` applied only the two
+approved proposals, on a branch started from `main`. The Changelog was left
+unchanged.
+
+**What it taught me:**
+- **Confidence levels are useful, but they're the agent's opinion.** Here the
+  low-confidence proposal was the one I agreed with most, and the
+  medium-confidence one was the debatable one. Read the reason, not just the
+  rating.
+- **Rejection is just as safe as approval.** A rejected proposal is simply
+  never applied, and nothing else is needed.
 
 **Found while building:**
 - **Semantic search misses passing mentions.** Searching "change the default
