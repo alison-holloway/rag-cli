@@ -23,8 +23,9 @@ SUMMARY_PLACEHOLDER = "_Run in progress: the summary is written at the end._"
 HOW_TO_APPROVE = """\
 > **How to approve:** for each proposal, change `Decision: pending` to
 > `Decision: approved` or `Decision: rejected` (edit a draft in its
-> Proposed text block), then run `docs-impact-apply` on this branch.
-> Only approved proposals are applied, on a new branch."""
+> Proposed text block), then run `docs-impact-apply` on this branch, or
+> `docs-impact-apply <this file>` for a review downloaded from a PR check.
+> Only approved proposals are applied, on a new branch from `main`."""
 
 
 @dataclass

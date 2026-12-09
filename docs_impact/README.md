@@ -178,8 +178,10 @@ becomes a tool call that you can see:
    ```bash
    docs-impact-apply
    ```
-   With no file named, it uses the current branch's review file. This creates `docs-updates/<branch>` with one commit. Check it with
-   `git diff main -- docs/`, then push and open a pull request.
+   With no file named, it uses the current branch's review file. This creates
+   `docs-updates/<branch>` from `main`, with one commit, and **switches you onto
+   it**, so you're already on the docs branch when it finishes. Check it with
+   `git diff main -- docs/ README.md`, then push and open a pull request.
 
 **Run the tests**
 
@@ -271,6 +273,35 @@ creates the docs branch from `main`, as always.
 `/docs-impact` run. It takes a few minutes, mostly installing dependencies
 (PyTorch is installed CPU-only to keep it small, and the search model is cached
 between runs).
+
+### First run on GitHub
+
+The first real run was on a demo pull request (#13, closed without merging)
+that renamed the Web UI's "LLM Provider" setting to "AI Provider"
+([review](reviews/demo-docs-impact-action.md)).
+
+- **It triggered by itself** when the PR changed `frontend/src/`, and every
+  step passed.
+- **The comment** proposed exactly the two expected updates: the user guide's
+  "Configuration Panel" (`review` mode) and the README's "Settings Panel"
+  (`check` mode). It left the CLI's "LLM provider" wording alone, because the
+  CLI hadn't changed.
+- **Time and cost:** 3 minutes 48 seconds in total. Claude took about 42
+  seconds over 13 turns, and the rest was setup. The run cost **$0.19** in API
+  usage.
+- **The MCP server was used, not bypassed.** Claude was blocked from editing
+  files, so the review file could only have been written through the
+  docs-impact tools. Its structure, including the "Current text" the server
+  copies in itself, confirms it.
+- **Human approval, end to end:** the review file was downloaded with
+  `gh run download`, both proposals were approved, and `docs-impact-apply`
+  made one commit on a branch from `main`, changing one line in each of
+  `docs/USER_GUIDE.md` and `README.md`. It was discarded afterwards, because the
+  demo change wasn't shipping.
+- **Fixed after the run:** the review file's "How to approve" note only
+  mentioned running `docs-impact-apply` on the current branch. In a PR comment
+  the right step is "download, then `docs-impact-apply <file>`", so the note
+  now gives both.
 
 ## Results on real changes
 
