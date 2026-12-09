@@ -18,7 +18,8 @@ frontend/
 │   │   ├── DocumentUpload.jsx   # Drag-and-drop upload
 │   │   └── Notification.jsx     # Toast notifications
 │   ├── context/            # React context providers
-│   │   └── ThemeContext.jsx     # Dark mode state
+│   │   ├── ThemeContext.js      # Theme context + useTheme hook
+│   │   └── ThemeProvider.jsx    # Dark mode state provider
 │   └── services/
 │       └── api.js          # Backend API client
 ├── src-tauri/              # Tauri/Rust desktop app
@@ -61,9 +62,10 @@ npm run tauri dev
 ```
 
 **Prerequisites**:
-- Rust and Cargo installed
+- Node.js 20.19+ or 22.12+ (required by Vite 7; Node 18 will not work)
+- Rust and Cargo installed (macOS only — the Tauri desktop build does not run on Linux/Windows)
 - Tauri CLI (`cargo install tauri-cli`)
-- Python 3.12 virtual environment at project root (3.12 recommended for broadest compatibility)
+- Python 3.10+ virtual environment at project root (3.12 recommended for broadest compatibility)
 
 ## Building
 

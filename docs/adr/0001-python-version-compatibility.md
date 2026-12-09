@@ -24,12 +24,19 @@ available for your environment: onnxruntime
 
 ### Affected Platforms
 
-| Platform | Python 3.12 | Python 3.13 |
-|----------|-------------|-------------|
-| macOS Apple Silicon (arm64) | ✅ Works | ✅ Works |
-| macOS Intel (x86_64) | ✅ Works | ❌ Fails |
-| Linux x86_64 | ✅ Works | ✅ Works |
-| Windows x86_64 | ✅ Works | ✅ Works |
+| Platform | Python 3.11 | Python 3.12 | Python 3.13 |
+|----------|-------------|-------------|-------------|
+| macOS Apple Silicon (arm64) | Untested | ✅ Works | ✅ Works |
+| macOS Intel (x86_64) | Untested | ✅ Works | ❌ Fails |
+| Linux x86_64 | ✅ Works | ✅ Works | ✅ Works |
+| Windows x86_64 | Untested | ✅ Works | ✅ Works |
+
+**Update 2026-12-09:** Python 3.11.15 on Linux x86_64 was validated end to end — full
+dependency install (`requirements.txt` + `requirements-web.txt`), 288/288 tests passing,
+document indexing, CLI query, and the FastAPI backend. `pyproject.toml` already declares
+`requires-python = ">=3.10"`, so 3.11 is within the supported range; the 3.12
+recommendation below still stands as the broadest-compatibility default, since the
+onnxruntime constraint that motivated it is specific to macOS x86_64.
 
 ## Decision
 

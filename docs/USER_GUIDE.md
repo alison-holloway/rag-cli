@@ -50,9 +50,12 @@ Before you begin, make sure you have:
    - Download from: https://ollama.ai
    - Or install with Homebrew (macOS): `brew install ollama`
 
-3. **Node.js 18+** (only needed for the Web UI)
-   - Download from: https://nodejs.org
+3. **Node.js 20.19+ or 22.12+** (only needed for the Web UI)
+   - Required by Vite 7; Node 18 is **too old** and the dev server will refuse to start
+   - Download from: https://nodejs.org (pick an LTS release of 22)
    - Or install with Homebrew (macOS): `brew install node`
+   - On Ubuntu/Debian, do **not** use `apt install nodejs` — it ships Node 18. Use
+     [nvm](https://github.com/nvm-sh/nvm) instead: `nvm install 22`
 
 ### Installation
 
