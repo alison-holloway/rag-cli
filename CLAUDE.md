@@ -195,10 +195,15 @@ When making changes, update documentation in these locations:
 | Desktop app changes | desktop/README.md, desktop/BUILDING.md |
 | New/removed files or directories | README.md (Project Structure section) |
 
-**Managed docs (review or direct mode):** `docs/USER_GUIDE.md` and `docs/SECURITY.md` are listed in
-[docs_impact/managed_docs.toml](docs_impact/managed_docs.toml). A doc in `review` mode is not edited
-directly: leave it for `/docs-impact`, which proposes changes for human approval (a hook blocks direct
-edits). A doc in `direct` mode is updated per the checklist above. See [docs_impact/README.md](docs_impact/README.md).
+**Managed docs (review, check or direct mode):** the docs listed in
+[docs_impact/managed_docs.toml](docs_impact/managed_docs.toml) each have a mode:
+- `review` (`docs/USER_GUIDE.md`, `docs/SECURITY.md`): not edited directly. Leave them for `/docs-impact`,
+  which proposes changes for human approval. A hook blocks direct edits.
+- `check` (`README.md`, `frontend/README.md`, `desktop/README.md`): `/docs-impact` checks them, and they
+  can also be updated directly per the checklist above, e.g. when asked while building a feature.
+- `direct`: updated per the checklist above; `/docs-impact` skips them.
+
+See [docs_impact/README.md](docs_impact/README.md).
 
 **Quick grep to find docs needing updates:**
 ```bash

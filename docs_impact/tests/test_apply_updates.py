@@ -2,7 +2,7 @@
 
 import pytest
 
-from docs_impact.managed_docs import get_review_doc
+from docs_impact.managed_docs import get_checked_doc
 from docs_impact.mcp_server import proposals
 from docs_impact.mcp_server.guide import find_section
 from docs_impact.workflow import apply_updates
@@ -10,7 +10,7 @@ from docs_impact.workflow.apply_updates import apply_approved, main
 
 
 def propose(section_id: str, new_text: str) -> None:
-    doc = get_review_doc("user-guide")
+    doc = get_checked_doc("user-guide")
     proposals.add_proposal(doc, find_section(doc, section_id), new_text, "test", "high")
 
 
