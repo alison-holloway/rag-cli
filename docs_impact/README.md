@@ -193,8 +193,45 @@ pytest docs_impact/tests -v
 
 ## Results on real changes
 
-_To be completed after the test runs: what each run caught, what it missed and
-what it flagged wrongly. The review files are in [reviews/](reviews/)._
+Each test is one small, real product change on its own branch. I ran
+`/docs-impact` on it, reviewed the proposals, and applied the approved ones. The
+review file from each run is in [reviews/](reviews/).
+
+| # | Change | Flagged | Right? | Missed | Flagged wrongly |
+|---|---|---|---|---|---|
+| 1 | New CLI option: `rag-cli query --json` | Querying Documents | Yes | Nothing | Nothing |
+
+### Test 1: a new CLI option
+
+**Change:** `rag-cli query` gained a `--json` flag that prints the answer and
+sources as JSON ([review](reviews/test-cli-json-option.md)).
+
+**What it flagged:** one section, **CLI Interface › Querying Documents**
+(confidence: high). That section shows an example for every `query` option, so
+the new one was missing. The draft added a `--json` example plus a sentence
+describing the output fields.
+
+**Considered and correctly left alone:** the Quick Reference command table
+(it lists commands, not options), the CLI example walkthrough, and a
+SECURITY.md section that uses `rag-cli query` only to test an API key.
+
+**Review:** approved, after editing the draft to drop the extra sentence and
+keep only the example, which matches the style of the other options.
+`docs-impact-apply` applied the edited text exactly.
+
+**What it taught me:**
+- **The reviewer can rewrite, not just accept or reject.** Editing the
+  Proposed text in the review file is enough. No special tool is needed.
+- **The workflow needed fixes:**
+  - The instructions named a Grep tool that the Claude Code session didn't
+    have, so the exact-text search needed a permission prompt. Fixed by
+    allowing `grep` in the slash command.
+  - The apply command was long. Shortened to `docs-impact-apply`.
+  - Applying the same review twice crashed with a git error. It now explains
+    what to do.
+- **Caveat:** the same Claude session wrote the change and ran the check, so it
+  knew the intent beyond the diff. Running `/docs-impact` in a fresh session is
+  the fairer test.
 
 **Found while building:**
 - **Semantic search misses passing mentions.** Searching "change the default
