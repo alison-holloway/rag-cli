@@ -6,15 +6,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 RAG CLI is a Retrieval-Augmented Generation system for document question-answering. It provides multiple interfaces: CLI, REST API (FastAPI), Web UI (React/Vite), and native macOS desktop app (Tauri).
 
-**Key technologies:** Python 3.12+, ChromaDB, sentence-transformers (BAAI/bge-small-en-v1.5), Ollama, Anthropic (Claude), FastAPI, React, Tauri
+**Key technologies:** Python 3.10+ (3.11 and 3.12 validated; see [ADR 0001](docs/adr/0001-python-version-compatibility.md)), ChromaDB, sentence-transformers (BAAI/bge-small-en-v1.5), Ollama, Anthropic (Claude), FastAPI, React, Tauri
 
 ## Common Commands
 
 ### Python Environment
 ```bash
 source venv/bin/activate
-pip install -r requirements.txt
-pip install -e .  # Install package in editable mode
+pip install -r requirements.txt       # Core CLI + RAG pipeline
+pip install -r requirements-web.txt   # FastAPI backend (required for backend/ and Web UI)
+pip install -e .                      # Install package in editable mode
 ```
 
 ### Testing
@@ -66,12 +67,12 @@ rag-cli config get llm.ollama_model  # Get specific setting
 uvicorn backend.main:app --reload --port 8000
 ```
 
-**Frontend only (port 5173):**
+**Frontend only (port 5173):** requires Node 20.19+ or 22.12+ (Vite 7); installed here via nvm.
 ```bash
 cd frontend && npm run dev
 ```
 
-**Desktop app (Tauri):**
+**Desktop app (Tauri):** macOS only — requires Rust/cargo; not buildable on Linux or Windows.
 ```bash
 cd frontend && npm run tauri:dev    # Development
 cd frontend && npm run tauri:build  # Build release
@@ -144,6 +145,9 @@ Interactive docs at http://localhost:8000/docs (Swagger UI)
 React/Vite web UI with Tauri desktop wrapper:
 - `src/App.jsx` - Main app component
 - `src/components/` - UI components (ChatInterface, MessageList, Sidebar, etc.)
+- `src/context/` - React context; `ThemeContext.js` holds the context + `useTheme`
+  hook, `ThemeProvider.jsx` holds the component (kept apart so the provider module
+  only exports components, which react-refresh needs for reliable HMR)
 - `src/services/api.js` - Backend API client
 - `src-tauri/` - Rust code for native desktop app
 

@@ -13,13 +13,13 @@ This guide covers how to build the RAG Assistant desktop application from source
    rustc --version
    ```
 
-2. **Node.js** (18 or later):
+2. **Node.js** (20.19+ or 22.12+, required by Vite 7):
    ```bash
    # Using Homebrew
    brew install node
 
    # Or using nvm
-   nvm install 18
+   nvm install 22
    ```
 
 3. **Tauri CLI**:

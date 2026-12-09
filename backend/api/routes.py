@@ -100,7 +100,10 @@ async def query_knowledge_base(request: QueryRequest):
     except RuntimeError as e:
         raise HTTPException(status_code=503, detail=sanitize_error(e))
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Query failed: {sanitize_error(e)}")
+        raise HTTPException(
+            status_code=500,
+            detail=f"Query failed: {sanitize_error(e)}",
+        )
 
 
 @router.post(
@@ -148,7 +151,10 @@ async def upload_document(
     except ValueError as e:
         raise HTTPException(status_code=400, detail=sanitize_error(e))
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Upload failed: {sanitize_error(e)}")
+        raise HTTPException(
+            status_code=500,
+            detail=f"Upload failed: {sanitize_error(e)}",
+        )
 
 
 @router.get(
@@ -201,4 +207,7 @@ async def delete_document(document_id: str):
     except ValueError as e:
         raise HTTPException(status_code=404, detail=sanitize_error(e))
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Delete failed: {sanitize_error(e)}")
+        raise HTTPException(
+            status_code=500,
+            detail=f"Delete failed: {sanitize_error(e)}",
+        )
