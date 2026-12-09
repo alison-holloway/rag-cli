@@ -202,6 +202,7 @@ review file from each run is in [reviews/](reviews/).
 | 1 | New CLI option: `rag-cli query --json` | Querying Documents | Yes | Nothing | Nothing |
 | 2 | Changed default: top-k 5 → 8 | Configuration Options, Querying Documents, Web UI Configuration Panel | Yes (3 of 3) | Nothing | Nothing |
 | 3 | Renamed Web UI label: Context Chunks → Passages to Retrieve | Web UI Configuration Panel, Web UI Example | Yes (2 of 2) | Screenshot (optional); README.md (not a managed doc) | Nothing |
+| 4 | Internal refactor (no user-visible change) | Nothing: "No documentation updates needed" | Yes | Nothing | Nothing |
 
 ### Test 1: a new CLI option
 
@@ -305,6 +306,32 @@ product commit underneath. That confirms the branching fix from test 2.
   "Context Chunks" too, but it isn't a managed doc, so the workflow never
   looks at it. That's scope, not a search failure. The fix is to add the
   README files to `managed_docs.toml`.
+
+### Test 4: a change that needs no doc updates
+
+**Change:** a pure refactor in `src/vector_store.py`. The sum that turns a
+search distance into a similarity score moved into its own private helper,
+`_distance_to_similarity()`. The formula and results are identical
+([review](reviews/test-internal-refactor.md)).
+
+**Why it's a useful test:** the diff script still reports a product change,
+so the agent has to decide for itself that nothing is affected. This was also
+the first run with the README files in scope (in the new `check` mode), and
+they mention similarity in several places: example output showing
+`avg similarity: 0.72`, the architecture table and the project structure.
+
+**How it was run:** blind, in a fresh session, against an answer key of
+"no updates".
+
+**Result:** no proposals, and a summary saying plainly "No documentation updates
+needed". It explained why: the scores, CLI output, API responses,
+configuration and project structure are all unchanged. The wider scope didn't
+make it over-flag.
+
+**What it taught me:** a check that only ever finds problems isn't
+trustworthy. Being able to say "nothing to do, and here's why" is what makes
+it safe to run on every change, and the reasoning gives the reviewer something
+to check in seconds.
 
 **Found while building:**
 - **Semantic search misses passing mentions.** Searching "change the default
