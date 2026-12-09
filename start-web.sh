@@ -33,14 +33,19 @@ fi
 
 # Check for required dependencies
 if ! command -v node &> /dev/null; then
-    echo -e "${RED}Error: Node.js is not installed.${NC}"
-    echo "Install with: brew install node (macOS) or apt install nodejs (Linux)"
+    echo -e "${RED}Error: Node.js is not installed (or not on PATH).${NC}"
+    echo "Requires Node 20.19+ or 22.12+ (Vite 7); Ubuntu's 'apt install nodejs' is too old."
+    echo "  macOS:        brew install node"
+    echo "  Linux/nvm:    nvm install 22"
+    echo "If you use nvm, make sure it is sourced in this shell:"
+    echo '  export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh"'
     exit 1
 fi
 
 if [ ! -d "$SCRIPT_DIR/venv" ]; then
     echo -e "${RED}Error: Python virtual environment not found.${NC}"
-    echo "Run: python -m venv venv && pip install -r requirements.txt"
+    echo "Run: python3 -m venv venv && source venv/bin/activate"
+    echo "     pip install -r requirements.txt -r requirements-web.txt && pip install -e ."
     exit 1
 fi
 
