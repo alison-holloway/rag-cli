@@ -5,6 +5,10 @@ says which sections are affected and why, and drafts the updates for a person to
 approve. At its core is an **MCP server** that gives any AI agent controlled
 access to the docs: it can read, search and propose, but never edit.
 
+It was built with Claude Code from a written brief, which is kept unchanged in
+[BRIEF.md](BRIEF.md). The decisions and changes made along the way are recorded
+in this README and in the pull requests.
+
 **Contents:**
 [The problem](#the-problem) ·
 [How it works](#how-it-works) ·
@@ -73,6 +77,7 @@ In the order I'd explain it:
 
 | File | What it does |
 |---|---|
+| `BRIEF.md` | The original brief the prototype was built from, unchanged. |
 | `managed_docs.toml` | **The switch.** Lists the managed docs and each one's mode: `review`, `check` or `direct` (see [the three modes](#the-three-modes)). |
 | `managed_docs.py` | Reads that file. The server, the apply script and the guard hook all use it, so they always agree. |
 | `mcp_server/server.py` | **The MCP server.** Creates the server and registers six tools. Read this file to see everything an agent is allowed to do, and notice that there's no "edit" tool. |
