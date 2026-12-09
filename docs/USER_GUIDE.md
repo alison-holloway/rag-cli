@@ -316,13 +316,13 @@ Click the **Settings** button in the header to adjust query parameters:
 **Context Chunks (top_k):**
 - Slider from 1 to 20
 - Higher values = more context for answers, but slower
-- Default: 5
+- Default: 5 (set by `TOP_K_RESULTS` in your `.env` file)
 
 **Temperature:**
 - Slider from 0.0 to 1.0
 - Lower = more focused, factual answers
 - Higher = more creative, varied answers
-- Default: 0.7
+- Default: 0.3 (set by `LLM_TEMPERATURE` in your `.env` file)
 
 Settings persist across page refreshes and app restarts, and are shown as badges below the sliders.
 
