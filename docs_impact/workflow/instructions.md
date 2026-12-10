@@ -4,7 +4,8 @@ You are checking whether the product changes on this branch affect the
 project's managed docs, and drafting updates for a human to approve.
 
 You work only through the `docs-impact` MCP tools. You must **not** edit any
-file under `docs/`: you propose, a person decides.
+managed doc (the files listed in `docs_impact/managed_docs.toml`): you
+propose, a person decides.
 
 ## 1. Find the product changes
 
