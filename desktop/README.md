@@ -80,8 +80,8 @@ On first launch, you'll see a welcome screen that introduces the app's features.
 
 ### Uploading Documents
 
-1. Click "Upload Documents" in the sidebar
-2. Drag and drop files or click to select
+1. Find the upload area at the top of the **Documents** panel, on the right of the window
+2. Drag and drop a file onto it, or click it to select a file
 3. Supported formats: `.pdf`, `.md`, `.markdown`, `.html`, `.htm`
 
 ### Querying Documents
