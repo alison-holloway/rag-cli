@@ -6,7 +6,7 @@ A native macOS desktop application for the RAG Assistant, providing local docume
 
 - **Local Processing**: All documents are processed locally - no data leaves your computer
 - **Native macOS Integration**: Full menu bar, keyboard shortcuts, and system notifications
-- **Document Support**: PDF, Markdown, HTML, and plain text files
+- **Document Support**: PDF, Markdown, and HTML files
 - **Dark Mode**: Automatic theme switching with manual toggle option
 - **Powered by Ollama**: Uses local LLM for AI-powered document querying
 
@@ -82,7 +82,7 @@ On first launch, you'll see a welcome screen that introduces the app's features.
 
 1. Click "Upload Documents" in the sidebar
 2. Drag and drop files or click to select
-3. Supported formats: `.pdf`, `.md`, `.txt`, `.html`
+3. Supported formats: `.pdf`, `.md`, `.markdown`, `.html`, `.htm`
 
 ### Querying Documents
 

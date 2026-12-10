@@ -141,9 +141,10 @@ rag-cli add document.pdf -f
 
 **Supported file types:**
 - PDF files (`.pdf`)
-- Markdown files (`.md`)
+- Markdown files (`.md`, `.markdown`)
 - HTML files (`.html`, `.htm`)
-- Plain text files (`.txt`)
+
+If you add a single file of any other type, `rag-cli add` stops straight away with an error such as `Unsupported file type: .txt (notes.txt)` and lists the supported formats.
 
 ### Configuration Options
 
@@ -301,7 +302,7 @@ The Web UI provides a friendly chat interface in your browser, perfect for users
 
 ![A document uploading: the upload area in the Documents panel shows "Uploading machine_learning.md..."](images/web-uploading.png)
 
-**Supported file types:** PDF, Markdown (.md), HTML, and plain text (.txt)
+**Supported file types:** PDF (.pdf), Markdown (.md, .markdown), and HTML (.html, .htm)
 
 ### Configuration Panel
 
