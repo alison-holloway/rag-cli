@@ -284,7 +284,7 @@ def add(ctx: click.Context, path: str, recursive: bool, force: bool) -> None:
     """Add documents to the knowledge base.
 
     PATH can be a single file or a directory containing documents.
-    Supported formats: PDF, Markdown, HTML, TXT.
+    Supported formats: PDF (.pdf), Markdown (.md, .markdown), HTML (.html, .htm).
     """
     from .chunker import TextChunker
     from .document_loader import DocumentLoader
@@ -293,10 +293,18 @@ def add(ctx: click.Context, path: str, recursive: bool, force: bool) -> None:
     path = Path(path)
     debug = ctx.obj.get("debug", False)
 
+    loader = DocumentLoader()
+
+    # A single file of the wrong type: say so before loading anything else.
+    if path.is_file() and not loader.can_load(path):
+        file_type = path.suffix or "(no extension)"
+        print_error(f"Unsupported file type: {file_type} ({path.name})")
+        print_info(f"Supported formats: {', '.join(loader.supported_extensions)}")
+        ctx.exit(1)
+
     console.print(f"Adding documents from: [cyan]{path}[/cyan]")
 
     # Initialize components
-    loader = DocumentLoader()
     chunker = TextChunker()
     store = VectorStore()
 

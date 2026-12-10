@@ -118,8 +118,7 @@ async def upload_document(
     """
     Upload and index a document.
 
-    Supported formats: PDF (.pdf), Markdown (.md), HTML (.html, .htm),
-    Plain text (.txt).
+    Supported formats: PDF (.pdf), Markdown (.md, .markdown), HTML (.html, .htm).
     """
     service = get_rag_service()
 

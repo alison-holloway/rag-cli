@@ -52,13 +52,6 @@
     },
     "fileAssociations": [
       {
-        "ext": ["txt"],
-        "name": "Text Document",
-        "description": "Plain text document",
-        "role": "Viewer",
-        "mimeType": "text/plain"
-      },
-      {
         "ext": ["md", "markdown"],
         "name": "Markdown Document",
         "description": "Markdown document",

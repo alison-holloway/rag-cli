@@ -130,7 +130,7 @@ The RAG pipeline flows: Document → Chunks → Embeddings → Vector Store → 
 |--------|---------|
 | `cli.py` | Click-based CLI commands |
 | `pipeline.py` | Orchestrates retrieval + generation |
-| `document_loader.py` | Loads PDF, Markdown, HTML, TXT files |
+| `document_loader.py` | Loads PDF, Markdown and HTML files (not .txt) |
 | `chunker.py` | Splits documents into overlapping chunks |
 | `embedder.py` | Generates embeddings via sentence-transformers |
 | `vector_store.py` | ChromaDB wrapper for persistence |
