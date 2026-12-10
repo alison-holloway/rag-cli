@@ -103,6 +103,12 @@ python tools/reingest_with_new_embeddings.py --dry-run    # Preview migration
 python tools/compare_embeddings.py --old MODEL1 --new MODEL2  # Compare models
 ```
 
+**Web UI screenshots (for docs/USER_GUIDE.md):** private app copy, sample docs; needs Chrome, Node, Ollama
+```bash
+pip install -r tools/requirements-screenshots.txt  # Playwright
+python tools/take_screenshots.py                   # Refresh docs/images/*.png
+```
+
 **Docs impact check (keeps docs in step with product changes):** see [docs_impact/README.md](docs_impact/README.md)
 ```bash
 pip install -r docs_impact/requirements.txt  # MCP Python SDK (Python 3.11+); then pip install -e .

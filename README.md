@@ -984,7 +984,8 @@ rag-cli-project/
 │   ├── ingest_dita_docs.py # DITA semantic chunker
 │   ├── benchmark_embeddings.py    # Embedding model benchmark
 │   ├── reingest_with_new_embeddings.py # Model migration tool
-│   └── compare_embeddings.py      # Model comparison tool
+│   ├── compare_embeddings.py      # Model comparison tool
+│   └── take_screenshots.py        # Web UI screenshots for the user guide
 ├── config/                 # Configuration files
 │   ├── html_scraper.yaml  # HTML scraper config
 │   └── dita_chunker.yaml  # DITA chunker config
@@ -993,6 +994,7 @@ rag-cli-project/
 │   ├── USER_GUIDE.md      # End-user guide
 │   ├── dita_chunker.md    # DITA chunker usage guide
 │   ├── embedding_benchmark_results.md # Embedding model comparison
+│   ├── images/            # Web UI screenshots (made by tools/take_screenshots.py)
 │   └── adr/               # Architecture Decision Records
 │       ├── README.md      # ADR index
 │       ├── 0001-python-version-compatibility.md
@@ -1142,6 +1144,23 @@ python tools/compare_embeddings.py --output comparison.md --verbose
 ```
 
 See [docs/adr/0002-embedding-model-upgrade.md](docs/adr/0002-embedding-model-upgrade.md) for the rationale behind the default embedding model choice.
+
+### Web UI Screenshots
+
+`tools/take_screenshots.py` takes the Web UI screenshots used in the user guide
+and saves them to `docs/images/`. Run it again after a Web UI change to refresh them all.
+
+```bash
+pip install -r tools/requirements-screenshots.txt  # Playwright (uses your installed Google Chrome)
+python tools/take_screenshots.py                   # Saves PNGs to docs/images/
+python tools/take_screenshots.py --out /tmp/shots  # Save somewhere else to compare first
+```
+
+It runs its own copy of the app on other ports (8011 and 5181) with a temporary,
+empty knowledge base, so your own documents and any running web app are never
+touched. It uploads the sample documents in `examples/documents/` and asks one
+question, so it needs Node (to build the frontend), Google Chrome, and Ollama
+running with the configured model.
 
 ## Docs Impact Check
 
