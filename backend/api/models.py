@@ -68,7 +68,7 @@ class DocumentInfo(BaseModel):
 
     id: str = Field(..., description="Document identifier (filename)")
     filename: str = Field(..., description="Original filename")
-    file_type: str = Field(..., description="File type (pdf, md, html, txt)")
+    file_type: str = Field(..., description="File type (pdf, markdown, html)")
     chunk_count: int = Field(..., description="Number of chunks")
     indexed_at: datetime | None = Field(None, description="When document was indexed")
 

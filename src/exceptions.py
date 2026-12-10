@@ -52,7 +52,7 @@ class UnsupportedDocumentError(DocumentError):
     """Raised when a document type is not supported."""
 
     def __init__(self, extension: str, supported: list[str] | None = None):
-        supported = supported or [".pdf", ".md", ".html", ".htm", ".txt"]
+        supported = supported or [".pdf", ".md", ".markdown", ".html", ".htm"]
         super().__init__(
             message=f"Unsupported document type: {extension}",
             suggestion=f"Supported formats: {', '.join(supported)}",
