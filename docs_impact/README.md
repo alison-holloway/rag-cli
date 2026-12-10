@@ -204,9 +204,11 @@ becomes a tool call that you can see:
    ```bash
    docs-impact-apply
    ```
-   With no file named, it uses the current branch's review file. This creates
-   `docs-updates/<branch>` from `main`, with one commit, and **switches you onto
-   it**, so you're already on the docs branch when it finishes. Check it with
+   With no file named, it uses the current branch's review file. It first
+   brings your local `main` up to date with GitHub's (only ever fast-forwarding;
+   it stops if your `main` has commits GitHub doesn't). Then it creates
+   `docs-updates/<branch>` from that `main`, with one commit, and **switches you
+   onto it**, so you're already on the docs branch when it finishes. Check it with
    `git diff main`, then push and open a pull request.
 
 **Run the tests**
@@ -229,6 +231,8 @@ pytest docs_impact/tests -v
   It also checks that the docs branch starts from `main` (never stacked on the
   product branch), that the current branch's review file is used by default, and
   that an existing docs branch gives a clear message instead of a git error.
+  Using real git repositories, it checks that an out-of-date local `main` is
+  brought up to date first, and that a `main` with unpushed commits stops the run.
 - `test_product_diff.py`: tests, styling, build files and docs don't count as
   product changes.
 - `test_guard_docs.py`: the hook blocks review-mode docs and allows check-mode docs and everything
