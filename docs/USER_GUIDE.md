@@ -287,7 +287,7 @@ The Web UI provides a friendly chat interface in your browser, perfect for users
 
 3. **Open your browser** to: http://localhost:5173
 
-[Screenshot: Main chat interface]
+![The Web UI when it first opens: an empty chat area with suggested questions, and the Documents panel on the right](images/web-main-chat.png)
 
 ### Uploading Documents
 
@@ -299,7 +299,7 @@ The Web UI provides a friendly chat interface in your browser, perfect for users
 4. Wait for the upload progress to complete
 5. You'll see a success notification when done
 
-[Screenshot: Uploading a document]
+![A document uploading: the upload area in the Documents panel shows "Uploading machine_learning.md..."](images/web-uploading.png)
 
 **Supported file types:** PDF, Markdown (.md), HTML, and plain text (.txt)
 
@@ -307,7 +307,7 @@ The Web UI provides a friendly chat interface in your browser, perfect for users
 
 Click the **Settings** button in the header to adjust query parameters:
 
-[Screenshot: Settings panel]
+![The Query Settings panel: LLM Provider (Ollama or Claude), the Context Chunks and Temperature sliders, and the current settings shown as badges](images/web-settings.png)
 
 **LLM Provider:**
 - **Ollama** (default) - Free, runs locally on your computer
@@ -333,7 +333,7 @@ Settings persist across page refreshes and app restarts, and are shown as badges
 3. Wait for the "Thinking..." indicator
 4. Read the response, which appears in the chat area
 
-[Screenshot: Asking a question]
+![A question sent in the chat, with the "Thinking..." indicator shown while the answer is prepared](images/web-asking.png)
 
 **Tips:**
 - Be specific in your questions for better answers
@@ -348,7 +348,7 @@ In the sidebar, you can:
 2. **Delete a document** - Click the trash icon next to any document
 3. **See total count** - The badge shows how many documents are indexed
 
-[Screenshot: Document list in sidebar]
+![The Documents panel listing three indexed documents, each with its chunk count and a trash icon](images/web-document-list.png)
 
 ### Additional Features
 
@@ -432,7 +432,7 @@ rag-cli chat
    - Drag your PDF or Markdown files to the upload area
    - Wait for confirmation
 
-   [Screenshot: Document upload success]
+   ![A successful upload: a notification and the upload area both confirm machine_learning.md was indexed, and it appears under Indexed Documents](images/web-upload-success.png)
 
 4. **Adjust settings (optional):**
    - Click the Settings gear icon
@@ -444,7 +444,7 @@ rag-cli chat
    - Press Enter
    - Read the AI-generated response
 
-   [Screenshot: Chat response with sources]
+   ![An answer in the chat, with its source document opened below it, showing machine_learning.md and a 69% match](images/web-response-with-sources.png)
 
 6. **Continue the conversation:**
    - Ask follow-up questions
