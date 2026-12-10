@@ -37,8 +37,10 @@ charge of what actually changes.
 
 ```mermaid
 flowchart LR
-    dev["Product change<br/>on a branch"] --> cmd["/docs-impact<br/>(Claude Code)"]
+    dev["Product change<br/>on a branch"] --> cmd["/docs-impact<br/>(Claude Code, local)"]
+    pr["Pull request that<br/>changes product code"] --> action["GitHub Action<br/>(Claude Code on GitHub)"]
     cmd -- "MCP tool calls" --> server
+    action -- "MCP tool calls" --> server
     subgraph server["docs-impact MCP server"]
         direction TB
         read["Read<br/>list_sections · get_section · search_guide"]
@@ -46,19 +48,23 @@ flowchart LR
     end
     read -. reads .-> docs[("USER_GUIDE.md · SECURITY.md<br/>README files")]
     propose -- writes --> review["Review file<br/>docs_impact/reviews/"]
+    review -. "on GitHub: posted<br/>as a PR comment" .-> pr
     review --> you{"You approve<br/>or reject"}
-    you --> apply["apply_updates.py"]
-    apply -- "new branch" --> docs
+    you --> apply["docs-impact-apply"]
+    apply -- "new branch<br/>from main" --> docs
 ```
 
 1. You make a product change on a branch and type `/docs-impact` in Claude Code.
+   Or, on GitHub, opening a pull request that changes product code starts the
+   same check automatically.
 2. Claude (the agent) gets the product diff, and uses the MCP server's tools to
    search the docs and read the sections that might be affected.
 3. For each section that's now wrong, it calls `propose_update`, which writes a
    proposal (current text, proposed text, reason, confidence) to a **review
    file**. The docs themselves are not touched.
 4. You read the review file and mark each proposal `approved` or `rejected`.
-5. You run `apply_updates.py`, which applies only the approved proposals, on a
+   On GitHub, the review file is also posted as a comment on the pull request.
+5. You run `docs-impact-apply`, which applies only the approved proposals, on a
    new branch started from `main`, ready for a pull request.
 
 ### Three MCP words
@@ -68,8 +74,9 @@ flowchart LR
 - **Tools**: the things on that list: six named actions with typed inputs, such
   as `get_section(doc, section_id)`.
 - **Client**: the AI app that starts the server, asks it which tools it has, and
-  calls them. Here that's Claude Code, but it could be Claude Desktop or any other
-  MCP-capable agent, with no change to the server.
+  calls them. Here there are two: Claude Code on your machine, and Claude Code in
+  the GitHub Action. It could equally be Claude Desktop or any other MCP-capable
+  agent, with no change to the server.
 
 ## A tour of the folder
 
@@ -100,12 +107,13 @@ In the order I'd explain it:
 | `.mcp.json` (repo root) | Claude Code looks here for a project's MCP servers. It says: start `python -m docs_impact.mcp_server.server`. |
 | `.claude/commands/docs-impact.md` | Claude Code looks here for project slash commands. One line, pointing at `workflow/instructions.md`, plus the list of tools the command may use without asking. |
 | `.claude/settings.json` | Claude Code looks here for project hooks. It runs `guard_docs.py` before every file edit. |
-| `CLAUDE.md` | A short paragraph telling Claude about the three modes, added to the existing Documentation Update Checklist. |
-| `README.md` (main) | A link to this walkthrough. |
+| `CLAUDE.md` | A short paragraph telling Claude about the three modes, added to the existing Documentation Update Checklist, plus the docs-impact commands under Common Commands. |
+| `README.md` (main) | A "Docs Impact Check" section for developers (modes, setup, how to run it, the automatic check and its API key), entries in Project Structure, and a link to this walkthrough. |
 | `pyproject.toml` | Registers the short `docs-impact-apply` command, the same way rag-cli registers `rag-cli`. |
 | `.github/workflows/docs-impact.yml` | GitHub only runs workflows from this folder. It runs the check automatically on pull requests (see [Automatic checks on pull requests](#automatic-checks-on-pull-requests)). |
 
-No existing rag-cli code was changed.
+No existing rag-cli code was changed: outside this folder there are only
+configuration files and documentation.
 
 ## Why expose the docs through MCP?
 
@@ -126,11 +134,11 @@ No existing rag-cli code was changed.
 An agent can be confidently wrong: it can misread a diff, or "improve" wording
 nobody asked it to touch. Help content is customer-facing. So the agent drafts,
 and a person decides. The review file shows each proposal's reason and
-confidence, so reviewing is quick, and `apply_updates.py` applies nothing that
+confidence, so reviewing is quick, and `docs-impact-apply` applies nothing that
 isn't marked `approved`. It also refuses to overwrite a section that has changed
 since the proposal was written.
 
-### The three modes
+## The three modes
 
 Before this prototype, Claude updated the docs while coding, because
 CLAUDE.md's checklist told it to. Now each managed doc has a mode in
@@ -199,7 +207,7 @@ becomes a tool call that you can see:
    With no file named, it uses the current branch's review file. This creates
    `docs-updates/<branch>` from `main`, with one commit, and **switches you onto
    it**, so you're already on the docs branch when it finishes. Check it with
-   `git diff main -- docs/ README.md`, then push and open a pull request.
+   `git diff main`, then push and open a pull request.
 
 **Run the tests**
 
@@ -218,13 +226,16 @@ pytest docs_impact/tests -v
   doc.
 - `test_apply_updates.py`: only approved proposals are applied, nothing changes
   until something is approved, and a stale proposal is skipped, not forced in.
+  It also checks that the docs branch starts from `main` (never stacked on the
+  product branch), that the current branch's review file is used by default, and
+  that an existing docs branch gives a clear message instead of a git error.
 - `test_product_diff.py`: tests, styling, build files and docs don't count as
   product changes.
 - `test_guard_docs.py`: the hook blocks review-mode docs and allows check-mode docs and everything
   else, run the way Claude Code runs it.
 - `test_post_comment.py`: the PR comment carries a marker (so later runs update
-  it rather than adding new ones), explains what to do if the check fails,
-  and stays under GitHub's size limit.
+  it rather than adding new ones), explains what happened if the check produced
+  no review file, and stays under GitHub's size limit.
 
 ## Automatic checks on pull requests
 
@@ -331,7 +342,7 @@ review file from each run is in [reviews/](reviews/).
 |---|---|---|---|---|---|
 | 1 | New CLI option: `rag-cli query --json` | Querying Documents | Yes | Nothing | Nothing |
 | 2 | Changed default: top-k 5 → 8 | Configuration Options, Querying Documents, Web UI Configuration Panel | Yes (3 of 3) | Nothing | Nothing |
-| 3 | Renamed Web UI label: Context Chunks → Passages to Retrieve | Web UI Configuration Panel, Web UI Example | Yes (2 of 2) | Screenshot (optional); README.md (not a managed doc) | Nothing |
+| 3 | Renamed Web UI label: Context Chunks → Passages to Retrieve | Web UI Configuration Panel, Web UI Example | Yes (2 of 2) | Screenshot (optional); README.md (not managed yet; fixed with `check` mode) | Nothing |
 | 4 | Internal refactor (no user-visible change) | Nothing: "No documentation updates needed" | Yes | Nothing | Nothing |
 | 5 | API errors redact API keys (SECURITY.md) | Error Message Security, Verified Safe, Changelog | Yes (2 of 2 expected, plus 1 debatable) | Nothing | Nothing clearly wrong; Verified Safe was a judgement call |
 | 6 | Web UI temperature fallback 0.7 → 0.3 | Nothing: "the docs already describe the new behaviour" | Yes | Nothing | Nothing |
@@ -443,8 +454,8 @@ product commit underneath. That confirms the branching fix from test 2.
   help centre full of screenshots would need this.
 - **The main README.** `README.md` describes the same Settings Panel and uses
   "Context Chunks" too, but it isn't a managed doc, so the workflow never
-  looks at it. That's scope, not a search failure. The fix is to add the
-  README files to `managed_docs.toml`.
+  looks at it. That's scope, not a search failure. Fixed after this test by
+  adding the three README files to `managed_docs.toml` in the new `check` mode.
 
 ### Test 4: a change that needs no doc updates
 
@@ -511,9 +522,9 @@ unchanged.
 
 **What it taught me:**
 - **Confidence levels are useful, but they're the agent's opinion.** Here the
-  low-confidence proposal was the one I agreed with most, and the
-  medium-confidence one was the debatable one. Read the reason, not just the
-  rating.
+  low-confidence Changelog entry was arguably the most clearly needed (it was
+  rejected only to test rejection), and the medium-confidence one was the
+  debatable one. Read the reason, not just the rating.
 - **Rejection is just as safe as approval.** A rejected proposal is simply
   never applied, and nothing else is needed.
 
@@ -543,7 +554,27 @@ deliberate override, not a default, so it's still correct".
 not just whether a change happened. When docs and code already agree, it says
 so, so running it after a hand fix confirms nothing slipped.
 
-**Found while building:**
+### Beyond code changes: a review started by hand
+
+The GitHub Action added the repo's first CI job that uses an Anthropic API
+key, and SECURITY.md didn't say how that key is stored or limited. A workflow
+file isn't product code, so the diff script doesn't see it. Instead, the review
+was started by hand with the same MCP tools
+([review](reviews/security-ci-docs.md)).
+
+- **One proposal:** add a short paragraph to SECURITY.md's "CI/CD Environments"
+  section covering where the key is stored, using a separate key with a
+  spending limit, why fork PRs are skipped, and the job's limited access.
+- **Considered and left alone:** the Verified Safe table and the Changelog,
+  for the same reasons as in test 5.
+- **Review:** approved, applied with `docs-impact-apply`, and merged.
+
+**What it taught me:** the tools aren't tied to code diffs. Any reason to
+update a doc (a new process, a policy change, a support ticket) can go through
+the same propose, approve and apply steps, with the same safeguards.
+
+### Found while building
+
 - **Semantic search misses passing mentions.** Searching "change the default
   number of chunks retrieved" finds the configuration table but not "Querying
   Documents", which says `--top-k 10 # instead of 5` in passing. That's why the
@@ -553,8 +584,9 @@ so, so running it after a hand fix confirms nothing slipped.
   normal use, the UI loads 0.3 from the backend (`LLM_TEMPERATURE`); 0.7 is only
   a fallback in `ChatInterface.jsx` for when the backend can't be reached. This
   workflow only checks *changes*, so it could never have caught that, and a
-  periodic full audit would be a separate job. I fixed it by hand before the test
-  runs, so they start from accurate docs.
+  periodic full audit would be a separate job. I fixed it by hand in the user
+  guide before the test runs, and later in the main README too, so the tests
+  start from accurate docs.
 
 ## Running it against a real help centre
 
