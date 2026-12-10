@@ -77,6 +77,31 @@ def branch_exists(branch: str) -> bool:
     return bool(git("branch", "--list", branch).strip())
 
 
+def update_main() -> None:
+    """Bring local main up to date with GitHub's, so docs start from the latest.
+
+    Only ever fast-forwards: if local main has commits GitHub doesn't, stop.
+    """
+    if "origin" not in git("remote").split():
+        print("No 'origin' remote: using your local main as it is.")
+        return
+    git("fetch", "origin", "main")
+    ahead = int(git("rev-list", "--count", "origin/main..main").strip() or 0)
+    if ahead:
+        sys.exit(
+            f"Your local main has {ahead} commit(s) that aren't on GitHub "
+            "(origin/main). Push them or remove them, then run this again."
+        )
+    behind = int(git("rev-list", "--count", "main..origin/main").strip() or 0)
+    if not behind:
+        return
+    if git("branch", "--show-current").strip() == "main":
+        git("merge", "--ff-only", "origin/main")
+    else:
+        git("branch", "-f", "main", "origin/main")
+    print(f"Updated your local main with {behind} new commit(s) from GitHub.")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="Apply approved docs-impact proposals."
@@ -112,7 +137,9 @@ def main() -> None:
             f"applied.\nTo look at it:  git checkout {branch}\n"
             f"To apply again: git branch -D {branch}   (then re-run this command)"
         )
-    # Always start from main, never from the branch you are on: no stacked branches.
+    # Always start from an up-to-date main, never from the branch you are on:
+    # no stacked branches, and no docs built on an old copy of main.
+    update_main()
     git("checkout", "-b", branch, "main")
 
     applied, skipped, changed = apply_approved(review_file)

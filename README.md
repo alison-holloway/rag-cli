@@ -1195,9 +1195,9 @@ server (or use `/mcp`). `claude mcp list` should then show it as connected.
 1. On a feature branch with a committed product change, type `/docs-impact` in Claude Code.
 2. Open `docs_impact/reviews/<branch>.md` and set each proposal's `Decision` to
    `approved` or `rejected` (you can edit a draft first).
-3. Run `docs-impact-apply`. It applies only the approved proposals, on a new
-   `docs-updates/<branch>` branch started from `main`, and switches you onto it.
-   Nothing is pushed.
+3. Run `docs-impact-apply`. It first updates your local `main` from GitHub, then
+   applies only the approved proposals, on a new `docs-updates/<branch>` branch
+   started from that `main`, and switches you onto it. Nothing is pushed.
 
 ### Automatic check on pull requests
 

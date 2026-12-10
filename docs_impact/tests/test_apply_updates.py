@@ -112,3 +112,73 @@ def test_docs_branch_starts_from_main(workspace, monkeypatch):
     main()
 
     assert ("checkout", "-b", "docs-updates/test-run", "main") in calls
+
+
+# update_main() with real git: a temp "GitHub" (bare repo) and a local clone.
+
+
+def run_git(cwd, *args):
+    import subprocess
+
+    return subprocess.run(
+        ["git", "-c", "user.name=T", "-c", "user.email=t@example.com", *args],
+        cwd=cwd,
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
+
+
+@pytest.fixture
+def clones(tmp_path, monkeypatch):
+    """GitHub (bare), a local clone the script runs in, and a second clone."""
+    github = tmp_path / "github.git"
+    run_git(tmp_path, "init", "--bare", "-b", "main", str(github))
+    for name in ("local", "other"):
+        run_git(tmp_path, "clone", "-q", str(github), name)
+    local, other = tmp_path / "local", tmp_path / "other"
+    (other / "a.txt").write_text("one")
+    run_git(other, "add", ".")
+    run_git(other, "commit", "-q", "-m", "first")
+    run_git(other, "push", "-q", "origin", "main")
+    run_git(local, "pull", "-q", "origin", "main")
+    monkeypatch.setattr(apply_updates, "REPO_ROOT", local)
+    return local, other
+
+
+def push_new_commit(other):
+    (other / "b.txt").write_text("two")
+    run_git(other, "add", ".")
+    run_git(other, "commit", "-q", "-m", "merged on GitHub")
+    run_git(other, "push", "-q", "origin", "main")
+    return run_git(other, "rev-parse", "HEAD")
+
+
+def test_stale_main_is_updated_when_on_another_branch(clones):
+    local, other = clones
+    run_git(local, "checkout", "-q", "-b", "feature")
+    latest = push_new_commit(other)
+
+    apply_updates.update_main()
+
+    assert run_git(local, "rev-parse", "main") == latest
+    assert run_git(local, "branch", "--show-current") == "feature"
+
+
+def test_stale_main_is_updated_when_on_main(clones):
+    local, other = clones
+    latest = push_new_commit(other)
+
+    apply_updates.update_main()
+
+    assert run_git(local, "rev-parse", "HEAD") == latest
+
+
+def test_local_commits_on_main_stop_the_run(clones):
+    local, _ = clones
+    (local / "c.txt").write_text("local only")
+    run_git(local, "add", ".")
+    run_git(local, "commit", "-q", "-m", "not pushed")
+
+    with pytest.raises(SystemExit, match="aren't on GitHub"):
+        apply_updates.update_main()

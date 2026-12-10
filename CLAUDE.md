@@ -113,7 +113,7 @@ python tools/take_screenshots.py                   # Refresh docs/images/*.png
 ```bash
 pip install -r docs_impact/requirements.txt  # MCP Python SDK (Python 3.11+); then pip install -e .
 /docs-impact                                 # In Claude Code: check this branch, draft proposals
-docs-impact-apply                            # Apply approved proposals on docs-updates/<branch> (from main)
+docs-impact-apply                            # Apply approved proposals on docs-updates/<branch> (from an updated main)
 docs-impact-apply docs_impact/reviews/X.md   # Apply a specific (e.g. downloaded) review file
 pytest docs_impact/tests -v                  # docs-impact tests
 ```
