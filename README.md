@@ -223,9 +223,10 @@ rag-cli -v add document.pdf
 
 **Supported formats:**
 - PDF (.pdf)
-- Markdown (.md)
+- Markdown (.md, .markdown)
 - HTML (.html, .htm)
-- Plain text (.txt)
+
+Passing a single file of any other type exits with `Unsupported file type: <ext> (<filename>)` and lists the supported formats, before anything is loaded.
 
 ### `rag-cli query`
 
@@ -847,7 +848,7 @@ RAG Assistant is also available as a native macOS desktop application, built wit
 
 - **Native macOS Integration**: Full menu bar, system notifications, and dock integration
 - **Keyboard Shortcuts**: Cmd+N (new chat), Cmd+K (focus search), Cmd+Shift+D (dark mode)
-- **File Associations**: Double-click .txt, .md, or .pdf files to open with RAG Assistant
+- **File Associations**: Double-click .md, .markdown, or .pdf files to open with RAG Assistant
 - **Lightweight**: 5.4MB app bundle, 2.9MB DMG installer
 - **Offline-First**: All processing happens locally on your machine
 

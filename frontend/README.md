@@ -101,7 +101,7 @@ The `vite.config.js` is configured to:
 The `src-tauri/tauri.conf.json` configures:
 - App metadata (name, version, identifier)
 - Window settings (size, resizable, title bar)
-- File associations (.txt, .md, .pdf)
+- File associations (.md, .markdown, .pdf)
 - Security permissions
 
 ## See Also

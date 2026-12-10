@@ -169,8 +169,7 @@ Edit `src-tauri/tauri.conf.json`:
 ### File Associations
 
 The app registers for these file types:
-- `.txt` - Plain text
-- `.md` - Markdown
+- `.md`, `.markdown` - Markdown
 - `.pdf` - PDF documents
 
 ## Code Signing (Optional)
