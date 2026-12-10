@@ -1,0 +1,2 @@
+# For tools/take_screenshots.py only (drives the installed Google Chrome; no browser download)
+playwright>=1.50,<2
