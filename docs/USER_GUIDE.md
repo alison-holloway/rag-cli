@@ -292,13 +292,12 @@ The Web UI provides a friendly chat interface in your browser, perfect for users
 
 ### Uploading Documents
 
-1. Click on the **sidebar toggle** (hamburger menu) to open the sidebar
-2. Find the **Upload Documents** section
-3. Either:
-   - **Drag and drop** files onto the upload area, or
-   - **Click** the upload area to browse for files
-4. Wait for the upload progress to complete
-5. You'll see a success notification when done
+1. Find the upload area at the top of the **Documents** panel, on the right of the window. In a narrow window the panel is hidden: click the documents button in the top-right corner to open it.
+2. Either:
+   - **Drag and drop** a file onto the upload area, or
+   - **Click** the upload area to browse for a file
+3. Wait while the upload area shows "Uploading..."
+4. You'll see a success notification when done, and the document appears under **Indexed Documents**
 
 ![A document uploading: the upload area in the Documents panel shows "Uploading machine_learning.md..."](images/web-uploading.png)
 
@@ -338,16 +337,16 @@ Settings persist across page refreshes and app restarts, and are shown as badges
 
 **Tips:**
 - Be specific in your questions for better answers
-- Click **Show Sources** on any response to see which documents were used
+- Click the **sources** link under a response (for example, "1 source" or "3 sources") to see which documents were used and how closely each one matched
 - Use the **Copy** button to copy responses to your clipboard
 
 ### Managing Documents
 
-In the sidebar, you can:
+In the **Documents** panel, you can:
 
 1. **View all documents** - See a list of indexed documents with chunk counts
 2. **Delete a document** - Click the trash icon next to any document
-3. **See total count** - The badge shows how many documents are indexed
+3. **See total count** - The **Indexed Documents** heading shows how many documents are indexed, with the total number of chunks beside it
 
 ![The Documents panel listing three indexed documents, each with its chunk count and a trash icon](images/web-document-list.png)
 
@@ -429,16 +428,16 @@ rag-cli chat
 2. **Open your browser** to http://localhost:5173
 
 3. **Upload documents:**
-   - Open the sidebar (click hamburger menu)
-   - Drag your PDF or Markdown files to the upload area
-   - Wait for confirmation
+   - Find the upload area in the **Documents** panel on the right
+   - Drag a PDF or Markdown file onto the upload area
+   - Wait for confirmation, then repeat for each file
 
    ![A successful upload: a notification and the upload area both confirm machine_learning.md was indexed, and it appears under Indexed Documents](images/web-upload-success.png)
 
 4. **Adjust settings (optional):**
-   - Click the Settings gear icon
+   - Click the **Settings** button in the header
    - Increase "Context Chunks" to 10 for more thorough answers
-   - Click outside the panel to close
+   - Close the panel with its **×** button, or click **Settings** again
 
 5. **Ask your first question:**
    - Type: "What are the main topics covered in these documents?"
@@ -449,7 +448,7 @@ rag-cli chat
 
 6. **Continue the conversation:**
    - Ask follow-up questions
-   - Click "Show Sources" to verify information
+   - Click the sources link under an answer (for example, "1 source") to verify information
    - Use the Copy button to save important answers
 
 7. **When finished:**
